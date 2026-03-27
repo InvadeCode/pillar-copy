@@ -273,7 +273,7 @@ export default function App() {
       {/* Floating Action Button & AI Chat Modal */}
       <div className="fixed bottom-6 right-6 z-[100]">
         {isChatOpen && (
-          <div className="absolute bottom-20 right-0 w-[90vw] sm:w-[350px] bg-white rounded-md shadow-2xl border border-slate-200 overflow-hidden flex flex-col transition-all origin-bottom-right">
+          <div className="absolute bottom-20 right-0 w-[90vw] sm:w-[350px] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col transition-all origin-bottom-right">
             <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Bot className="w-5 h-5 text-sky-400" />
@@ -287,14 +287,14 @@ export default function App() {
             <div className="h-80 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-4">
               {chatMessages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === 'ai' ? 'justify-start' : 'justify-end'}`}>
-                  <div className={`max-w-[85%] p-3 rounded-md text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-white border border-slate-200 text-slate-700' : 'bg-sky-500 text-white'}`}>
+                  <div className={`max-w-[85%] p-3 rounded-lg text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-white border border-slate-200 text-slate-700' : 'bg-sky-500 text-white'}`}>
                     {msg.text}
                   </div>
                 </div>
               ))}
               {isChatLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-white border border-slate-200 text-slate-700 p-3 rounded-md flex items-center gap-2">
+                  <div className="bg-white border border-slate-200 text-slate-700 p-3 rounded-lg flex items-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-sky-500" /> <span className="text-xs">Thinking...</span>
                   </div>
                 </div>
@@ -308,9 +308,9 @@ export default function App() {
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Ask a question..." 
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-sm px-3 py-2 text-sm outline-none focus:border-sky-400 transition-colors"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-sm outline-none focus:border-sky-400 transition-colors"
               />
-              <button type="submit" disabled={isChatLoading || !chatInput.trim()} className="bg-slate-900 text-white p-2 rounded-sm hover:bg-sky-600 disabled:opacity-50 transition-colors">
+              <button type="submit" disabled={isChatLoading || !chatInput.trim()} className="bg-slate-900 text-white p-2 rounded-md hover:bg-sky-600 disabled:opacity-50 transition-colors">
                 <Send className="w-4 h-4" />
               </button>
             </form>
@@ -359,7 +359,7 @@ export default function App() {
         {/* Hero Copy */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 mt-32 md:mt-48 mb-40 flex flex-col items-start text-left">
           <Reveal delay={100}>
-            <div className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-900/50 to-sky-500/30 border border-sky-400/30 text-sky-100 text-[11px] font-medium tracking-[0.2em] uppercase mb-8 backdrop-blur-md rounded-sm">
+            <div className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-900/50 to-sky-500/30 border border-sky-400/30 text-sky-100 text-[11px] font-medium tracking-[0.2em] uppercase mb-8 backdrop-blur-md rounded-md">
               Everything Real Estate
             </div>
           </Reveal>
@@ -381,7 +381,7 @@ export default function App() {
       {/* Overlapping Seller Lead Capture */}
       <div className="relative z-20 w-full max-w-5xl mx-auto px-6 lg:px-12 -mt-20 md:-mt-16">
         <Reveal delay={400}>
-          <div className="bg-white shadow-2xl shadow-slate-200/50 p-8 md:p-12 border border-slate-100 rounded-md flex flex-col md:flex-row items-start md:items-center gap-10">
+          <div className="bg-white shadow-2xl shadow-slate-200/50 p-8 md:p-12 border border-slate-100 rounded-xl flex flex-col md:flex-row items-start md:items-center gap-10">
             <div className="flex-1 text-center md:text-left w-full">
               <div className="text-sky-500 font-medium tracking-[0.15em] text-[11px] uppercase mb-3">Free Market Analysis</div>
               <h3 className="text-3xl md:text-4xl font-medium text-slate-900 mb-3">What is your home worth?</h3>
@@ -390,7 +390,7 @@ export default function App() {
 
             <div className="w-full flex-[1.2] flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row gap-4 w-full">
-                <div className="flex-1 flex items-center bg-white border border-slate-200 rounded-md px-4 h-14 shadow-sm focus-within:border-sky-400 focus-within:ring-1 focus-within:ring-sky-400 transition-all">
+                <div className="flex-1 flex items-center bg-white border border-slate-200 rounded-lg px-4 h-14 shadow-sm focus-within:border-sky-400 focus-within:ring-1 focus-within:ring-sky-400 transition-all">
                   <MapPin className="w-5 h-5 text-slate-400 mr-3 shrink-0" />
                   <input 
                     type="text" 
@@ -411,7 +411,7 @@ export default function App() {
               </div>
 
               {(isValuating || valuationReport) && (
-                <div className="w-full mt-2 p-5 bg-sky-50/50 rounded-md border border-sky-100 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="w-full mt-2 p-5 bg-sky-50/50 rounded-lg border border-sky-100 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
                   <div className="mt-1 shrink-0">
                     {isValuating ? <Loader2 className="w-5 h-5 text-sky-500 animate-spin" /> : <Bot className="w-5 h-5 text-sky-500" />}
                   </div>
@@ -425,10 +425,25 @@ export default function App() {
         </Reveal>
       </div>
 
+      {/* NEW SOCIAL PROOF 1: Recognized / Trusted By Bar */}
+      <section className="py-12 border-b border-slate-100 bg-white">
+        <div className="max-w-7xl mx-auto px-[6%] text-center">
+           <Reveal>
+             <p className="text-[10px] font-medium uppercase tracking-widest text-slate-400 mb-6">Recognized & Trusted Industry Leader</p>
+             <div className="flex flex-wrap justify-center items-center gap-10 md:gap-16 opacity-40 grayscale">
+                <div className="font-serif text-xl font-bold">THE WALL STREET JOURNAL.</div>
+                <div className="font-sans text-xl font-black tracking-tighter">Forbes</div>
+                <div className="font-serif text-xl italic">Luxury Real Estate</div>
+                <div className="font-sans text-xl font-bold tracking-widest uppercase">Bloomberg</div>
+             </div>
+           </Reveal>
+        </div>
+      </section>
+
       {/* Trust & Authority Stats */}
       <section className="py-24 px-[6%]">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-slate-900 p-12 md:p-16 text-white shadow-xl shadow-slate-200/50 relative overflow-hidden rounded-sm">
+          <div className="bg-slate-900 p-12 md:p-16 text-white shadow-xl shadow-slate-200/50 relative overflow-hidden rounded-2xl">
             <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-600 rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
 
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left divide-y md:divide-y-0 md:divide-x divide-slate-800">
@@ -482,8 +497,8 @@ export default function App() {
           <div className="grid md:grid-cols-3 gap-8">
             {features.map((feature, idx) => (
               <Reveal key={idx} delay={idx * 150} direction="up">
-                <div className="group h-full bg-white p-8 border border-slate-100 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500 rounded-sm">
-                  <div className="w-12 h-12 bg-slate-50 border border-slate-100 flex items-center justify-center mb-6 group-hover:bg-sky-50 group-hover:border-sky-100 transition-all duration-500 rounded-sm">
+                <div className="group h-full bg-white p-8 border border-slate-100 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500 rounded-xl">
+                  <div className="w-12 h-12 bg-slate-50 border border-slate-100 flex items-center justify-center mb-6 group-hover:bg-sky-50 group-hover:border-sky-100 transition-all duration-500 rounded-lg">
                     <feature.icon className="w-5 h-5 text-slate-700 group-hover:text-sky-600 transition-colors" />
                   </div>
                   <h3 className="text-lg font-medium text-slate-900 mb-3">{feature.title}</h3>
@@ -513,7 +528,7 @@ export default function App() {
               </button>
             </Reveal>
           </div>
-          <Reveal delay={300} direction="left" className="relative aspect-video rounded-sm overflow-hidden group cursor-pointer border border-slate-800">
+          <Reveal delay={300} direction="left" className="relative aspect-video rounded-xl overflow-hidden group cursor-pointer border border-slate-800">
             <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Cinematic Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80" />
             <div className="absolute inset-0 bg-slate-900/30 group-hover:bg-slate-900/10 transition-colors"></div>
             <div className="absolute inset-0 flex items-center justify-center">
@@ -530,7 +545,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <Reveal direction="right" className="relative">
-              <div className="relative overflow-hidden aspect-[4/5] shadow-xl border border-slate-200 rounded-sm bg-slate-100">
+              <div className="relative overflow-hidden aspect-[4/5] shadow-xl border border-slate-200 rounded-xl bg-slate-100">
                 <img src="https://static.wixstatic.com/media/548938_64b05f3c414c41f8a10b31161d30efd9~mv2.jpg" alt="Esh Kohli Real Estate Agent" className="w-full h-full object-cover grayscale opacity-90" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
                 <div className="absolute bottom-8 left-8 text-white">
@@ -562,7 +577,7 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <button className="bg-slate-900 text-white px-8 py-4 font-medium text-xs uppercase tracking-widest hover:bg-slate-800 transition-all duration-300 rounded-sm">
+                <button className="bg-slate-900 text-white px-8 py-4 font-medium text-xs uppercase tracking-widest hover:bg-slate-800 transition-all duration-300 rounded-md">
                   Meet the Entire Team
                 </button>
               </Reveal>
@@ -588,7 +603,7 @@ export default function App() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {neighborhoods.map((hood, i) => (
-              <Reveal key={i} delay={i * 100} className="relative group rounded-sm overflow-hidden aspect-[4/3] cursor-pointer">
+              <Reveal key={i} delay={i * 100} className="relative group rounded-xl overflow-hidden aspect-[4/3] cursor-pointer">
                 <img src={hood.img} alt={hood.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out grayscale group-hover:grayscale-0" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300"></div>
                 <div className="absolute bottom-6 left-6 text-white flex flex-col items-start">
@@ -649,19 +664,19 @@ export default function App() {
           </div>
           
           <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4 md:gap-6">
-             <Reveal delay={100} className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
+             <Reveal delay={100} className="bg-white p-8 border border-slate-200 rounded-xl shadow-sm">
                 <div className="w-10 h-10 bg-sky-50 text-sky-500 rounded-full flex items-center justify-center mb-6"><Clock className="w-5 h-5"/></div>
                 <div className="text-4xl font-medium text-slate-900 mb-2">14 Days</div>
                 <div className="text-sm text-slate-500 font-light mb-1">Average Time on Market</div>
                 <div className="text-xs text-emerald-500 font-medium flex items-center gap-1"><TrendingUp className="w-3 h-3"/> 65% faster than average</div>
              </Reveal>
-             <Reveal delay={200} className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
+             <Reveal delay={200} className="bg-white p-8 border border-slate-200 rounded-xl shadow-sm">
                 <div className="w-10 h-10 bg-sky-50 text-sky-500 rounded-full flex items-center justify-center mb-6"><Award className="w-5 h-5"/></div>
                 <div className="text-4xl font-medium text-slate-900 mb-2">108%</div>
                 <div className="text-sm text-slate-500 font-light mb-1">Sale vs. List Price Ratio</div>
                 <div className="text-xs text-emerald-500 font-medium flex items-center gap-1"><TrendingUp className="w-3 h-3"/> Consistent premium results</div>
              </Reveal>
-             <Reveal delay={300} className="bg-slate-900 p-8 border border-slate-800 rounded-sm shadow-xl text-white sm:col-span-2 flex flex-col sm:flex-row justify-between items-center gap-6">
+             <Reveal delay={300} className="bg-slate-900 p-8 border border-slate-800 rounded-xl shadow-xl text-white sm:col-span-2 flex flex-col sm:flex-row justify-between items-center gap-6">
                 <div>
                   <div className="text-sky-400 font-medium tracking-widest text-[10px] uppercase mb-2">Active Database</div>
                   <div className="text-2xl font-medium mb-1">10,000+ Pre-Approved Buyers</div>
@@ -693,19 +708,19 @@ export default function App() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {properties.map((property, idx) => (
               <Reveal key={property.id} delay={idx * 150} className="group">
-                <div className="bg-white p-4 border border-slate-200 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/40 transition-all duration-500 cursor-pointer rounded-sm">
+                <div className="bg-white p-4 border border-slate-200 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/40 transition-all duration-500 cursor-pointer rounded-xl">
                   
-                  <div className="relative aspect-[4/3] overflow-hidden mb-6 rounded-sm">
+                  <div className="relative aspect-[4/3] overflow-hidden mb-6 rounded-lg">
                     <img src={property.img} alt={property.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                     <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500"></div>
                     
                     <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1.5 text-[9px] font-medium uppercase tracking-widest bg-white/90 backdrop-blur-md text-slate-800 rounded-sm shadow-sm">
+                      <span className="px-3 py-1.5 text-[9px] font-medium uppercase tracking-widest bg-white/90 backdrop-blur-md text-slate-800 rounded-md shadow-sm">
                         {property.tag}
                       </span>
                     </div>
                     
-                    <div className="absolute bottom-4 left-4 bg-slate-900 px-4 py-2 rounded-sm shadow-lg">
+                    <div className="absolute bottom-4 left-4 bg-slate-900 px-4 py-2 rounded-md shadow-lg">
                       <span className="font-medium text-sm text-white">{property.price}</span>
                     </div>
                   </div>
@@ -751,7 +766,7 @@ export default function App() {
               { addr: "14 Miro Road", img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", stat1: "Off-Market Sale", stat2: "Cash Buyer Match", icon: Users }
             ].map((item, idx) => (
               <Reveal key={idx} delay={idx * 150} className="group">
-                <div className="bg-white rounded-sm overflow-hidden border border-slate-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500">
+                <div className="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500">
                   <div className="h-48 overflow-hidden relative">
                     <img src={item.img} alt={item.addr} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
                     <div className="absolute inset-0 bg-slate-900/20"></div>
@@ -807,7 +822,7 @@ export default function App() {
 
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((testimonial, idx) => (
-              <Reveal key={testimonial.id} delay={idx * 150} direction="up" className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 hover:bg-slate-800 transition-colors duration-300 rounded-sm">
+              <Reveal key={testimonial.id} delay={idx * 150} direction="up" className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 hover:bg-slate-800 transition-colors duration-300 rounded-xl">
                 <Quote className="w-8 h-8 text-sky-500/50 mb-6" />
                 <p className="text-slate-200 font-light text-sm leading-relaxed mb-8">"{testimonial.text}"</p>
                 <div className="border-t border-slate-700/50 pt-6 flex items-center justify-between">
@@ -862,14 +877,14 @@ export default function App() {
           </div>
           <div className="flex-1 w-full">
             <Reveal delay={200}>
-              <form className="flex flex-col sm:flex-row gap-3 w-full bg-white/5 p-2 rounded-sm border border-white/10 backdrop-blur-md focus-within:border-sky-500 transition-colors">
+              <form className="flex flex-col sm:flex-row gap-3 w-full bg-white/5 p-2 rounded-xl border border-white/10 backdrop-blur-md focus-within:border-sky-500 transition-colors">
                 <input 
                   type="email" 
                   placeholder="Enter your email address" 
                   className="flex-1 bg-transparent border-none outline-none text-white px-4 py-3 sm:py-0 font-light placeholder:text-slate-500"
                   required
                 />
-                <button type="button" className="bg-sky-500 text-white px-8 py-3 rounded-sm font-medium text-xs uppercase tracking-widest hover:bg-sky-400 transition-colors">
+                <button type="button" className="bg-sky-500 text-white px-8 py-3 rounded-md font-medium text-xs uppercase tracking-widest hover:bg-sky-400 transition-colors">
                   Subscribe
                 </button>
               </form>
@@ -883,7 +898,7 @@ export default function App() {
       <section className="py-24 px-[6%] bg-white border-b border-slate-200 relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-100/50 rounded-full blur-[100px] pointer-events-none"></div>
 
-        <div className="max-w-4xl mx-auto text-center border border-slate-200 bg-white/50 backdrop-blur-xl p-12 md:p-20 shadow-xl shadow-slate-200/50 rounded-sm relative z-10">
+        <div className="max-w-4xl mx-auto text-center border border-slate-200 bg-white/50 backdrop-blur-xl p-12 md:p-20 shadow-xl shadow-slate-200/50 rounded-2xl relative z-10">
           <Reveal>
             <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight mb-6">
               Ready to maximize your property's value?
@@ -892,7 +907,7 @@ export default function App() {
               Skip the guesswork. Book a free, no-obligation strategy session with Esh Kohli today to discover exactly what your home is worth in today's market.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button className="w-full sm:w-auto bg-gradient-to-r from-blue-700 to-sky-500 text-white px-10 py-4 font-medium text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-all duration-300 rounded-sm shadow-lg shadow-sky-500/20">
+              <button className="w-full sm:w-auto bg-gradient-to-r from-blue-700 to-sky-500 text-white px-10 py-4 font-medium text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-all duration-300 rounded-md shadow-lg shadow-sky-500/20">
                 <Calendar className="w-4 h-4" />
                 Book a Strategy Call
               </button>
