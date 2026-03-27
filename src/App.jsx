@@ -1,402 +1,36 @@
-import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
-  Menu, X, ArrowRight, MapPin, Phone, Mail, ArrowUpRight, Instagram, Linkedin, Plus, Minus, Play
+  Search, MapPin, Home, BedDouble, Bath, Square, 
+  ChevronDown, Star, Shield, Zap, ArrowRight, Menu, X, Heart, Quote, Award, CheckCircle2,
+  LineChart, Users, Target, PhoneCall, Calendar, MessageCircle, Navigation, Phone, Mail, Clock, TrendingUp, Loader2, Send, Bot,
+  Play, ArrowUpRight, ChevronUp, Newspaper, Map, BarChart3
 } from 'lucide-react';
 
-// --- CONTEXT FOR CUSTOM CURSOR ---
-const CursorContext = createContext();
-
-// --- CUSTOM CSS (Injected) ---
-const ultraModernStyles = `
-  @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
-  :root {
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
-  }
-  
-  html, body {
-    cursor: none; /* Hide default cursor for desktop */
-    scroll-behavior: smooth;
-    font-family: 'Urbanist', sans-serif;
-  }
-
-  /* Clip Path Unveil Animation */
-  .clip-hidden {
-    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
-  }
-  .clip-visible {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .clip-transition {
-    transition: clip-path 1.5s var(--ease-in-out-quint);
-  }
-
-  /* Hide scrollbar for clean look */
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: #fafafa; }
-  ::-webkit-scrollbar-thumb { background: #e4e4e7; }
-  ::-webkit-scrollbar-thumb:hover { background: #d4d4d8; }
-
-  @media (max-width: 768px) {
-    html, body { cursor: auto; }
-    #custom-cursor { display: none !important; }
-  }
-
-  /* Hollow Text Effect */
-  .text-hollow {
-    color: transparent;
-    -webkit-text-stroke: 1px #09090b; /* zinc-950 */
-  }
-  .text-hollow-white {
-    color: transparent;
-    -webkit-text-stroke: 1px #ffffff;
-  }
-  @media (min-width: 768px) {
-    .text-hollow { -webkit-text-stroke: 2px #09090b; }
-    .text-hollow-white { -webkit-text-stroke: 2px #ffffff; }
-  }
-
-  /* Seamless Marquee Animation */
-  @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
-  }
-  .animate-marquee {
-    display: flex;
-    width: max-content;
-    animation: marquee 30s linear infinite;
-  }
-`;
-
-// --- INTERACTIVE COMPONENTS ---
-
-const CustomCursor = () => {
-  const { isHovering } = useContext(CursorContext);
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isClicking, setIsClicking] = useState(false);
-
-  useEffect(() => {
-    const updatePosition = (e) => setPosition({ x: e.clientX, y: e.clientY });
-    const handleMouseDown = () => setIsClicking(true);
-    const handleMouseUp = () => setIsClicking(false);
-
-    window.addEventListener('mousemove', updatePosition);
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    return () => {
-      window.removeEventListener('mousemove', updatePosition);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, []);
-
-  return (
-    <div 
-      id="custom-cursor"
-      className="fixed top-0 left-0 w-8 h-8 pointer-events-none z-[100] mix-blend-difference flex items-center justify-center transition-transform duration-300 ease-out"
-      style={{ transform: `translate(${position.x - 16}px, ${position.y - 16}px)` }}
-    >
-      <div 
-        className={`bg-white rounded-full transition-all duration-300 ${
-          isHovering ? 'w-16 h-16 opacity-100' : (isClicking ? 'w-2 h-2 opacity-50' : 'w-4 h-4 opacity-100')
-        }`}
-      />
-    </div>
-  );
-};
-
-const Interactive = ({ children, className = '', onClick }) => {
-  const { setIsHovering } = useContext(CursorContext);
-  return (
-    <div 
-      className={className}
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
-      onClick={onClick}
-    >
-      {children}
-    </div>
-  );
-};
-
-const useOnScreen = (options) => {
-  const ref = useRef();
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsVisible(true);
-        if (ref.current) observer.unobserve(ref.current);
-      }
-    }, { threshold: 0.1, ...options });
-
-    const currentRef = ref.current;
-    if (currentRef) observer.observe(currentRef);
-    return () => { if (currentRef) observer.unobserve(currentRef); };
-  }, [options]);
-
-  return [ref, isVisible];
-};
-
-const UnveilImage = ({ src, alt, className = '' }) => {
-  const [ref, isVisible] = useOnScreen({ threshold: 0.2 });
-  return (
-    <div ref={ref} className={`overflow-hidden relative ${className}`}>
-      <img 
-        src={src} 
-        alt={alt} 
-        className={`w-full h-full object-cover clip-transition ${isVisible ? 'clip-visible scale-100' : 'clip-hidden scale-110'} transition-transform duration-[2s] ease-out`}
-      />
-    </div>
-  );
-};
-
-const UnveilVideo = ({ src, className = '' }) => {
-  const [ref, isVisible] = useOnScreen({ threshold: 0.2 });
-  return (
-    <div ref={ref} className={`overflow-hidden relative ${className}`}>
-      <video 
-        autoPlay 
-        loop 
-        muted 
-        playsInline 
-        src={src}
-        className={`w-full h-full object-cover clip-transition ${isVisible ? 'clip-visible scale-100' : 'clip-hidden scale-110'} transition-transform duration-[2s] ease-out`}
-      />
-    </div>
-  );
-};
-
-const HeroImageReveal = ({ src, alt, className = '' }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <div className={`overflow-hidden relative ${className}`}>
-      <img 
-        src={src} 
-        alt={alt} 
-        className={`w-full h-full object-cover clip-transition ${isLoaded ? 'clip-visible scale-100' : 'clip-hidden scale-110'} transition-transform duration-[2s] ease-out`}
-      />
-    </div>
-  );
-};
-
-const RevealText = ({ text, className = '', delay = 0 }) => {
-  const [ref, isVisible] = useOnScreen();
-  return (
-    <div ref={ref} className={`overflow-hidden ${className}`}>
-      <div 
-        className={`transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-[100%] opacity-0'}`}
-        style={{ transitionDelay: `${delay}ms` }}
-      >
-        {text}
-      </div>
-    </div>
-  );
-};
-
-const SplitHeroText = ({ line1, line2 }) => {
-  const [ref, isVisible] = useOnScreen({ threshold: 0.1 });
-  return (
-    <div ref={ref} className="relative w-full pointer-events-none mt-12 md:mt-24 z-10">
-      {/* Hollow Layer (Visible on right side over image) */}
-      <div className="text-[18vw] md:text-[14vw] lg:text-[12vw] leading-[0.85] tracking-tighter font-thin uppercase text-hollow-white flex flex-col">
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line1}</div></div>
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] delay-100 ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line2}</div></div>
-      </div>
-      {/* Solid Layer (Clipped strictly to the left 50% white background) */}
-      <div className="absolute top-0 left-0 w-full h-full text-[18vw] md:text-[14vw] lg:text-[12vw] leading-[0.85] tracking-tighter font-thin uppercase text-zinc-950 flex flex-col hidden md:flex" style={{ clipPath: 'inset(0 50% 0 0)' }}>
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line1}</div></div>
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] delay-100 ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line2}</div></div>
-      </div>
-      {/* Mobile Solid Layer */}
-      <div className="absolute top-0 left-0 w-full h-full text-[18vw] md:text-[14vw] lg:text-[12vw] leading-[0.85] tracking-tighter font-thin uppercase text-zinc-950 flex flex-col md:hidden">
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line1}</div></div>
-        <div className="overflow-hidden pb-2 md:pb-4"><div className={`transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] delay-100 ${isVisible ? 'translate-y-0' : 'translate-y-[100%]'}`}>{line2}</div></div>
-      </div>
-    </div>
-  );
-};
-
-const Accordion = ({ question, answer }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <div className="border-b border-zinc-200">
-      <Interactive>
-        <button 
-          onClick={() => setIsOpen(!isOpen)} 
-          className="w-full py-8 flex justify-between items-center text-left focus:outline-none"
-        >
-          <span className="text-xl md:text-3xl font-light text-zinc-950">{question}</span>
-          <span className="ml-4 flex-shrink-0 text-zinc-400">
-            {isOpen ? <Minus className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
-          </span>
-        </button>
-      </Interactive>
-      <div 
-        className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'max-h-96 pb-8 opacity-100' : 'max-h-0 opacity-0'}`}
-      >
-        <p className="text-lg md:text-xl font-light text-zinc-500 max-w-3xl leading-relaxed">{answer}</p>
-      </div>
-    </div>
-  );
-};
-
-// --- LAYOUT WRAPPER ---
-const Section = ({ children, className = '', innerClassName = '', noVerticalPadding = false }) => (
-  <section className={`${noVerticalPadding ? '' : 'py-32 md:py-40'} px-[3%] ${className}`}>
-    <div className={`max-w-[1600px] mx-auto w-full ${innerClassName}`}>
-      {children}
-    </div>
-  </section>
-);
-
-
-// --- DUMMY CMS DATA ---
-const projectsData = [
-  { id: 1, title: 'Hobsonville Col.', location: 'Auckland', status: 'Completed', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80' },
-  { id: 2, title: 'Epsom Arch.', location: 'Auckland', status: 'Completed', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80' },
-  { id: 3, title: 'Peninsula Terraces', location: 'Te Atatu', status: 'Selling Now', image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80' }
-];
-
-const servicesData = [
-  { 
-    title: 'Development', 
-    desc: 'From identifying great locations to thoughtfully planned residential communities. Full lifecycle management.', 
-    image: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    features: ['Site Acquisition', 'Feasibility Studies', 'Resource Consents', 'Community Planning']
-  },
-  { 
-    title: 'Construction', 
-    desc: 'Reliable, high-quality construction with absolute attention to detail, timelines, and cost control.', 
-    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    features: ['Fixed-Price Contracts', 'Rigorous Quality Assurance', 'Timely Execution', 'Health & Safety Compliance']
-  },
-  { 
-    title: 'Custom Homes', 
-    desc: 'Standalone homes tailored to modern lifestyles, combining smart architectural design with long-term value.', 
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    features: ['Bespoke Architectural Design', 'Premium Material Sourcing', 'Interior Design Consulting', 'Turnkey Solutions']
-  },
-  { 
-    title: 'Project Management', 
-    desc: 'From planning to subdivision, compliance, and completion, we handle every stage of the journey.', 
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    features: ['Timeline Management', 'Budget Control', 'Contractor Coordination', 'Final Certification']
-  }
-];
-
-const valuesData = [
-  { num: '01', title: 'Architectural Integrity', desc: 'We never compromise on design. Every home is built with a focus on spatial flow, natural light, and premium materials.' },
-  { num: '02', title: 'Transparent Process', desc: 'From day one, our clients have full visibility into costs, timelines, and construction progress. No surprises.' },
-  { num: '03', title: 'Enduring Quality', desc: 'We build homes that last generations. Our rigorous quality assurance guarantees excellence at every phase.' }
-];
-
-const processData = [
-  { step: '01', title: 'Discovery', desc: 'We begin with a deep dive into your vision, site potential, and feasibility. We establish clear parameters for success.' },
-  { step: '02', title: 'Architecture', desc: 'Our design team translates your brief into conceptual frameworks, managing all local council compliance and resource consents.' },
-  { step: '03', title: 'Construction', desc: 'Execution with precision. Our experienced project managers and builders bring the architectural plans to life.' },
-  { step: '04', title: 'Handover', desc: 'Rigorous quality assurance, final certifications, and the moment we hand over the keys to your completed property.' }
-];
-
-const faqData = [
-  { q: "Do you handle both design and construction?", a: "Yes. Pillar Properties operates as an end-to-end partner. We manage the entire lifecycle from initial architectural concepts and council consents through to the final build and interior finishing." },
-  { q: "What areas of Auckland do you service?", a: "We primarily operate across the greater Auckland region, with a strong focus on the central suburbs, North Shore, and emerging developments in the West and South." },
-  { q: "Do you work with investors for multi-unit developments?", a: "Absolutely. A large portion of our portfolio consists of high-yield townhouse and terraced home developments tailored for property investors and syndicates." },
-  { q: "How do you ensure projects stay on budget?", a: "We provide fixed-price contracts and highly detailed initial scoping. Our transparent procurement process and tight project management eliminate unexpected variations." }
-];
-
-const teamData = [
-  { name: 'James Carter', role: 'Managing Director', image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-  { name: 'Elena Rostova', role: 'Head of Architecture', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-  { name: 'Marcus Chen', role: 'Lead Developer', image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }
-];
-
-const milestonesData = [
-  { year: '2019', title: 'The Foundation', desc: 'Pillar Properties was established with a vision to redefine Auckland residential architecture.' },
-  { year: '2021', title: 'First Major Project', desc: 'Completed the landmark Epsom Architectural series, setting a new benchmark for luxury.' },
-  { year: '2023', title: 'Expansion & Growth', desc: 'Scaled operations to manage over 15 active sites simultaneously across the greater Auckland region.' },
-  { year: '2026', title: 'Sustainable Future', desc: 'Committed to 100% passive heating integration and carbon-neutral construction practices.' }
-];
-
-const awardsData = [
-  { year: '2024', title: 'NZIA Local Architecture Award', category: 'Housing - Multi Unit' },
-  { year: '2025', title: 'Master Builders House of the Year', category: 'Gold Award' },
-  { year: '2026', title: 'Sustainable Design Excellence', category: 'Innovation in Building' }
-];
-
-const insightsData = [
-  { category: 'Architecture', date: 'March 2026', title: 'The Rise of Minimalist Concrete in Auckland Homes' },
-  { category: 'Market Update', date: 'February 2026', title: 'Navigating Resource Consents for Multi-Unit Builds' },
-  { category: 'Sustainability', date: 'January 2026', title: 'Integrating Passive Heating into Luxury Designs' }
-];
-
-const futureProjectsData = [
-  { title: 'The Parnell Ascend', location: 'Parnell, Auckland', expected: 'Q3 2026' },
-  { title: 'Orakei Basin Villas', location: 'Orakei, Auckland', expected: 'Q4 2026' },
-  { title: 'Grey Lynn Urban', location: 'Grey Lynn, Auckland', expected: 'Q1 2027' }
-];
-
-const signatureDetails = [
-  { title: "Bespoke Joinery", desc: "Custom cabinetry and shelving designed to blend seamlessly into the architectural form, eliminating visual clutter.", image: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" },
-  { title: "Polished Concrete", desc: "Thermal mass heating meets industrial elegance with our signature poured and ground floors.", image: "https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" },
-  { title: "Spatial Harmony", desc: "Double-height voids and floor-to-ceiling glazing engineered to capture and maximize natural Auckland light.", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" }
-];
-
-const galleryData = [
-  "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1613490908677-62a26500ac13?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1541888086925-0c13bb4229f7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1518780664697-55e3ad937233?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1556910103-1c02745aae4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1512915922686-57c11dde9b6b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1576013551627-c0208f3216fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
-];
-
-// Marquee Text Loop
-const marqueeItems = [
-  "Residential Developers", "Architectural Builders", "Project Managers", "Investment Partners",
-  "Residential Developers", "Architectural Builders", "Project Managers", "Investment Partners"
-];
-
-// --- AI HELPER FUNCTION ---
-const generateAIBrief = async (userPrompt) => {
+/* --- GEMINI API INTEGRATION --- */
+const fetchGemini = async (prompt, systemInstruction = null, messages = null) => {
   const apiKey = "";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-  
-  const systemInstruction = `You are an expert architectural consultant for Pillar Properties, a premium residential developer in Auckland, New Zealand. 
-The user will describe their dream home or investment project. 
-Respond with a highly professional, minimalist, and structured architectural brief containing exactly these three sections:
-CONCEPT SUMMARY: A 2-sentence sophisticated summary of the vision.
-DESIGN DIRECTION: Recommended materials, architectural style, and spatial flow.
-PROJECTED TIMELINE: A realistic high-level timeline for Auckland (e.g., Feasibility, Consent, Build).
-Keep the tone ultra-premium, confident, and concise. Use simple plain text with capital letters for section headers. Do not use asterisks or markdown styling.`;
 
-  const payload = {
-    contents: [{ parts: [{ text: userPrompt }] }],
-    systemInstruction: { parts: [{ text: systemInstruction }] }
-  };
+  let contents = [];
+  if (messages && messages.length > 0) {
+    contents = messages.map(m => ({
+      role: m.role === 'ai' ? 'model' : 'user',
+      parts: [{ text: m.text }]
+    }));
+  } else {
+    contents = [{ role: 'user', parts: [{ text: prompt }] }];
+  }
 
+  const payload = { contents };
+  if (systemInstruction) {
+    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+  }
+
+  let retries = 0;
+  const maxRetries = 5;
   const delays = [1000, 2000, 4000, 8000, 16000];
-  let lastError = null;
 
-  for (let i = 0; i <= delays.length; i++) {
+  while (retries <= maxRetries) {
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -405,1044 +39,906 @@ Keep the tone ultra-premium, confident, and concise. Use simple plain text with 
       });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No brief generated. Please try again.";
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "I couldn't process that.";
     } catch (error) {
-      lastError = error;
-      if (i < delays.length) {
-        await new Promise(resolve => setTimeout(resolve, delays[i]));
-      }
+      if (retries === maxRetries) throw error;
+      await new Promise(resolve => setTimeout(resolve, delays[retries]));
+      retries++;
     }
   }
-  return "We are currently experiencing high demand. Please contact us directly to discuss your vision.";
-};
-
-// --- PAGES ---
-
-const HomePage = ({ navigate }) => {
-  const [hoveredProject, setHoveredProject] = useState(projectsData[0].image);
-  const [activeDetail, setActiveDetail] = useState(0);
-
-  return (
-    <div className="animate-in fade-in duration-1000 bg-[#fafafa]">
-      
-      {/* Hero Section */}
-      <section className="relative h-screen min-h-[700px] flex flex-col w-full overflow-hidden">
-        {/* 50/50 Split Background */}
-        <div className="absolute inset-0 flex z-0">
-          <div className="w-[100%] md:w-[50%] h-full bg-white"></div>
-          <div className="hidden md:block w-[50%] h-full relative overflow-hidden bg-zinc-950">
-            <HeroImageReveal 
-              src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
-              alt="Hero Architecture" 
-              className="w-full h-full"
-            />
-            {/* Dark color overlay for contrast against white text */}
-            <div className="absolute inset-0 bg-zinc-950/40 pointer-events-none"></div>
-            {/* Soft gradient edge blend */}
-            <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/80 via-transparent to-transparent pointer-events-none"></div>
-          </div>
-        </div>
-
-        {/* Giant Split Text Component using Uniform Left Padding */}
-        <div className="flex-1 flex flex-col justify-center w-full max-w-[1600px] mx-auto px-[3%] z-10">
-          <SplitHeroText line1="PROVEN" line2="EXCELLENCE" />
-        </div>
-
-        {/* Subtext and Explore Button */}
-        <div className="w-full max-w-[1600px] mx-auto px-[3%] z-20 flex flex-col md:flex-row justify-between items-start md:items-end pb-12">
-          <RevealText delay={300} text="01 — Shaping the future of Auckland's residential landscape." className="text-lg md:text-xl font-light text-zinc-600 max-w-sm mb-8 md:mb-0" />
-          <Interactive onClick={() => navigate('projects')} className="group flex items-center gap-4 cursor-pointer text-zinc-950 md:text-white md:mix-blend-difference">
-            <div className="w-12 h-12 rounded-full border border-current flex items-center justify-center group-hover:bg-white group-hover:text-zinc-950 transition-colors duration-500">
-              <ArrowRight className="w-5 h-5 transition-colors duration-500" />
-            </div>
-            <span className="uppercase tracking-[0.2em] text-sm font-semibold">Explore Portfolio</span>
-          </Interactive>
-        </div>
-      </section>
-
-      {/* Statement Section */}
-      <Section className="bg-white">
-        <div className="max-w-5xl">
-          <div className="text-3xl md:text-5xl lg:text-7xl font-light leading-tight tracking-tight text-zinc-950">
-            <RevealText text="We don't just build houses." />
-            <RevealText text="We design, develop, and manage" delay={100} className="text-zinc-400" />
-            <RevealText text="high-quality homes tailored" delay={200} />
-            <RevealText text="to modern lifestyles." delay={300} />
-          </div>
-        </div>
-        
-        {/* Trust/Conversion Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-24 md:mt-32 border-t border-zinc-200 pt-12">
-          {[
-            { num: '600+', label: 'Homes Delivered' },
-            { num: '07', label: 'Years Experience' },
-            { num: '100%', label: 'Auckland Owned' },
-            { num: '15+', label: 'Active Sites' }
-          ].map((stat, i) => (
-            <div key={i} className="flex flex-col">
-              <RevealText text={stat.num} delay={i * 100} className="text-4xl md:text-5xl font-light text-zinc-950 mb-2" />
-              <RevealText text={stat.label} delay={i * 100 + 50} className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-zinc-400 font-semibold" />
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* Infinite Marquee Section - Perfectly Seamless Loop */}
-      <section className="py-8 bg-zinc-950 text-white overflow-hidden flex border-y border-zinc-800 w-full relative">
-        <div className="animate-marquee text-[10px] md:text-sm tracking-[0.3em] uppercase font-semibold text-zinc-400 items-center">
-          {/* First Block */}
-          <div className="flex shrink-0 items-center">
-            {marqueeItems.map((item, idx) => (
-              <React.Fragment key={idx}>
-                <span className="mx-8 whitespace-nowrap">{item}</span>
-                <span className="mx-8 opacity-30 shrink-0">•</span>
-              </React.Fragment>
-            ))}
-          </div>
-          {/* Exact Duplicate Block for Seamless Looping */}
-          <div className="flex shrink-0 items-center">
-            {marqueeItems.map((item, idx) => (
-              <React.Fragment key={`dup-${idx}`}>
-                <span className="mx-8 whitespace-nowrap">{item}</span>
-                <span className="mx-8 opacity-30 shrink-0">•</span>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Process Section (Conversion Factor: Transparency) */}
-      <Section className="bg-[#fafafa]">
-        <RevealText text="METHODOLOGY" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-20" />
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
-          {processData.map((process, idx) => (
-            <div key={idx} className="border-t border-zinc-200 pt-8 group">
-              <RevealText text={process.step} delay={idx * 100} className="text-5xl font-thin text-zinc-300 mb-8 group-hover:text-zinc-950 transition-colors duration-500" />
-              <RevealText text={process.title} delay={idx * 100 + 50} className="text-2xl font-light text-zinc-950 mb-4" />
-              <RevealText text={process.desc} delay={idx * 100 + 100} className="text-zinc-500 font-light leading-relaxed text-sm md:text-base" />
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* Signature Details (Interactive Hover Gallery) */}
-      <Section className="bg-white border-t border-zinc-200" innerClassName="flex flex-col lg:flex-row gap-16 lg:gap-24 items-center">
-        <div className="w-full lg:w-1/2 flex flex-col justify-center">
-          <RevealText text="SIGNATURE FINISHES" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-12" />
-          <div className="flex flex-col gap-8">
-            {signatureDetails.map((detail, idx) => (
-              <div 
-                key={idx} 
-                onMouseEnter={() => setActiveDetail(idx)}
-                className="cursor-pointer group border-b border-zinc-100 pb-8 last:border-0"
-              >
-                <h3 className={`text-4xl md:text-5xl lg:text-6xl font-light tracking-tight transition-colors duration-500 ${activeDetail === idx ? 'text-zinc-950' : 'text-zinc-300 group-hover:text-zinc-400'}`}>
-                  {detail.title}
-                </h3>
-                <div className={`overflow-hidden transition-all duration-500 ease-out ${activeDetail === idx ? 'max-h-40 mt-6 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <p className="text-zinc-500 font-light max-w-sm leading-relaxed">{detail.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="w-full lg:w-1/2 h-[500px] md:h-[700px] overflow-hidden relative bg-zinc-100 rounded-3xl shadow-sm">
-          {signatureDetails.map((detail, idx) => (
-            <img 
-              key={idx}
-              src={detail.image} 
-              alt={detail.title} 
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${activeDetail === idx ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-105 z-0'}`}
-            />
-          ))}
-        </div>
-      </Section>
-
-      {/* Interactive Project Roster */}
-      <Section className="bg-zinc-950 text-white relative" innerClassName="relative z-10">
-        <div className="mb-20 flex justify-between items-end">
-          <RevealText text="SELECTED WORKS" className="text-xs tracking-[0.3em] uppercase text-zinc-500 font-semibold" />
-          <Interactive onClick={() => navigate('projects')} className="hidden md:flex items-center gap-2 cursor-pointer text-zinc-400 hover:text-white transition-colors">
-            <span className="text-xs tracking-[0.2em] uppercase font-semibold">View Full Portfolio</span>
-          </Interactive>
-        </div>
-
-        <div className="border-t border-zinc-800">
-          {projectsData.map((project, idx) => (
-            <Interactive key={project.id} onClick={() => navigate('projects')}>
-              <div 
-                className="group flex flex-col md:flex-row justify-between items-start md:items-center py-10 md:py-16 border-b border-zinc-800 cursor-pointer relative"
-                onMouseEnter={() => setHoveredProject(project.image)}
-              >
-                {/* Hover Image Reveal for Mobile (Smoothly Animated) */}
-                <div className="md:hidden w-full overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] max-h-0 opacity-0 group-hover:max-h-[500px] group-hover:opacity-100 group-hover:mb-6 rounded-2xl">
-                  <img src={project.image} alt={project.title} className="w-full h-64 object-cover" />
-                </div>
-
-                <RevealText text={`0${idx + 1}`} className="text-sm tracking-[0.2em] text-zinc-600 mb-4 md:mb-0 md:w-24" />
-                
-                <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between w-full">
-                  <h3 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight transform group-hover:translate-x-4 transition-all duration-500 ease-out text-zinc-300 group-hover:text-white inline-block">{project.title}</h3>
-                  <div className="flex items-center gap-8 mt-4 md:mt-0 text-zinc-500 group-hover:text-zinc-300 transition-colors duration-500">
-                    <span className="text-[10px] md:text-xs tracking-widest uppercase font-semibold">{project.location}</span>
-                    <ArrowUpRight className="w-6 h-6 opacity-0 -translate-y-4 translate-x-4 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-500 ease-out hidden md:block" />
-                  </div>
-                </div>
-              </div>
-            </Interactive>
-          ))}
-        </div>
-        
-        {/* Floating Desktop Image Follower (Bulletproof Crossfade) */}
-        <div className="hidden md:block absolute top-1/2 right-0 -translate-y-1/2 w-[35vw] max-w-[500px] h-[60vh] max-h-[700px] pointer-events-none overflow-hidden rounded-3xl z-0 shadow-2xl">
-          {projectsData.map((proj) => (
-            <img 
-              key={proj.id}
-              src={proj.image} 
-              alt={proj.title} 
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out ${hoveredProject === proj.image ? 'opacity-80' : 'opacity-0'}`}
-            />
-          ))}
-        </div>
-      </Section>
-
-      {/* Services Minimal */}
-      <Section className="bg-white">
-        <RevealText text="EXPERTISE" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-20" />
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-16">
-          {servicesData.map((service, idx) => (
-            <Interactive key={idx} onClick={() => navigate('services')} className="group cursor-pointer flex flex-col h-full">
-              <div className="w-full aspect-[4/5] md:h-[450px] overflow-hidden mb-8 bg-zinc-100 rounded-3xl shadow-sm">
-                <img src={service.image} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[1.5s] ease-out" alt={service.title} />
-              </div>
-              <RevealText text={service.title} className="text-2xl font-light mb-4 text-zinc-950 border-b border-zinc-200 pb-4 flex justify-between items-center group-hover:border-zinc-950 transition-colors duration-500">
-                  {service.title}
-                  <ArrowRight className="w-4 h-4 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500" />
-              </RevealText>
-              <RevealText text={service.desc} delay={100} className="text-zinc-500 font-light leading-relaxed text-sm md:text-base" />
-            </Interactive>
-          ))}
-        </div>
-      </Section>
-
-      {/* Testimonial Section (Social Proof) */}
-      <Section className="bg-zinc-50 border-t border-zinc-200" innerClassName="flex flex-col items-center text-center">
-        <div className="max-w-5xl">
-          <RevealText text="CLIENT PERSPECTIVE" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-          <RevealText text="“Pillar Properties delivered our architectural build flawlessly. Their transparency regarding costs and absolute refusal to compromise on finish quality set them apart in the Auckland market.”" className="text-2xl md:text-4xl lg:text-5xl font-light text-zinc-950 leading-snug tracking-tight mb-12" delay={100} />
-          <div className="flex flex-col items-center">
-             <RevealText text="Sarah & James T." className="text-sm tracking-widest uppercase font-semibold text-zinc-950 mb-1" delay={200} />
-             <RevealText text="Epsom Custom Build" className="text-xs tracking-widest uppercase text-zinc-400" delay={300} />
-          </div>
-        </div>
-      </Section>
-
-      {/* Cinematic Video Teaser */}
-      <section className="py-12 md:py-24 px-[3%] bg-[#fafafa]">
-        <div className="max-w-[1600px] mx-auto relative h-[60vh] md:h-[80vh] overflow-hidden group rounded-[2rem] md:rounded-[3rem] bg-zinc-950 w-full shadow-lg">
-          <UnveilVideo 
-            src="https://cdn.coverr.co/videos/coverr-walking-through-a-modern-house-2525/1080p.mp4" 
-            className="absolute inset-0 w-full h-full opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[3s] ease-out pointer-events-none"
-          />
-          <div className="absolute inset-0 flex items-center justify-center z-10">
-            <Interactive>
-              <button className="w-24 h-24 md:w-32 md:h-32 rounded-full border border-white/30 backdrop-blur-md flex flex-col items-center justify-center group-hover:bg-white text-white group-hover:text-zinc-950 transition-all duration-500 hover:scale-110">
-                <Play className="w-6 h-6 md:w-8 md:h-8 mb-1 ml-1" fill="currentColor" />
-                <span className="text-[10px] tracking-[0.2em] uppercase font-semibold mt-1">Play Reel</span>
-              </button>
-            </Interactive>
-          </div>
-          <div className="absolute bottom-10 left-6 md:left-12 z-10 pointer-events-none">
-            <RevealText text="THE PILLAR DIFFERENCE" className="text-xs tracking-[0.3em] uppercase text-white/70 font-semibold mb-3" />
-            <RevealText text="Watch our brand film." className="text-2xl md:text-3xl font-light text-white" delay={100} />
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion Section */}
-      <Section className="bg-white">
-        <div className="max-w-4xl">
-          <RevealText text="FREQUENTLY ASKED" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-          <div className="border-t border-zinc-200">
-            {faqData.map((faq, idx) => (
-              <Accordion key={idx} question={faq.q} answer={faq.a} />
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* Insights / Journal Section */}
-      <Section className="bg-zinc-50 border-t border-zinc-200">
-        <div className="flex justify-between items-end mb-20">
-          <RevealText text="JOURNAL & INSIGHTS" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold" />
-          <Interactive className="hidden md:flex items-center gap-2 cursor-pointer text-zinc-950 hover:opacity-50 transition-opacity">
-            <span className="text-xs tracking-[0.2em] uppercase font-semibold">Read All</span>
-          </Interactive>
-        </div>
-        <div className="grid md:grid-cols-3 gap-12">
-          {insightsData.map((insight, idx) => (
-            <Interactive key={idx} className="group cursor-pointer border-t border-zinc-200 pt-8">
-              <div className="flex justify-between items-center mb-6">
-                <RevealText text={insight.category} delay={idx * 100} className="text-[10px] tracking-widest uppercase font-semibold text-zinc-400" />
-                <RevealText text={insight.date} delay={idx * 100 + 50} className="text-[10px] tracking-widest uppercase font-semibold text-zinc-400" />
-              </div>
-              <RevealText text={insight.title} delay={idx * 100 + 100} className="text-2xl font-light text-zinc-950 group-hover:text-zinc-500 transition-colors duration-500 pr-8" />
-            </Interactive>
-          ))}
-        </div>
-      </Section>
-
-      {/* NEW: Partner / Press Section */}
-      <Section className="bg-white border-t border-zinc-200 text-center" noVerticalPadding>
-         <div className="py-24 md:py-32">
-            <RevealText text="AS FEATURED IN" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-12" />
-            <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-50 grayscale">
-                <span className="text-2xl md:text-3xl font-bold tracking-tighter">ArchDigest</span>
-                <span className="text-2xl md:text-3xl font-serif italic">Home & Garden</span>
-                <span className="text-2xl md:text-3xl font-light uppercase tracking-widest">Dwell</span>
-                <span className="text-2xl md:text-3xl font-black tracking-tight">VOGUE<span className="font-light">LIVING</span></span>
-            </div>
-         </div>
-      </Section>
-
-      {/* Massive CTA Section */}
-      <Section className="bg-[#fafafa] border-t border-zinc-200" innerClassName="flex flex-col items-center text-center">
-        <RevealText text="START YOUR PROJECT" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-        <Interactive onClick={() => navigate('contact')}>
-          <h2 className="text-6xl md:text-8xl lg:text-[10vw] font-light tracking-tighter cursor-pointer hover:opacity-50 transition-opacity duration-500 text-zinc-950 mb-12 leading-none">
-            Let's Talk.
-          </h2>
-        </Interactive>
-        <p className="text-zinc-500 text-lg md:text-xl font-light max-w-md">Schedule a complimentary consultation to discuss your land, vision, or investment strategy.</p>
-      </Section>
-    </div>
-  );
-};
-
-const AboutPage = () => (
-  <div className="animate-in fade-in duration-1000 bg-white min-h-screen pt-32 md:pt-48 pb-32">
-    <Section noVerticalPadding>
-      <RevealText text="OUR STORY" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-      <RevealText text="Building foundations" className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950" />
-      <RevealText text="for the future." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-24" delay={100} />
-
-      <div className="grid lg:grid-cols-2 gap-16 items-start mb-32">
-        <div>
-          <RevealText text="Pillar Properties Ltd is a premier residential development and construction company based in the heart of Auckland." className="text-2xl font-light text-zinc-950 leading-relaxed mb-8" />
-          <RevealText text="While our brand name is new to the market, the foundation of our company is built on extensive industry experience. For over seven years, our dedicated team has been instrumental in delivering more than 600 homes across the region." className="text-lg text-zinc-500 font-light leading-relaxed mb-8" delay={100} />
-          <RevealText text="We don't just build houses; we design, develop, build, and manage high-quality homes that cater to modern lifestyles. Our core philosophy ensures that every project we undertake is functional, aesthetically pleasing, and above all, affordable without compromising on the premium feel." className="text-lg text-zinc-500 font-light leading-relaxed" delay={200} />
-        </div>
-        <div className="w-full h-[400px] md:h-[600px] rounded-3xl overflow-hidden shadow-sm">
-          <UnveilImage src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Architectural Structure" className="w-full h-full object-cover" />
-        </div>
-      </div>
-
-      <RevealText text="CORE PHILOSOPHY" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-      <div className="grid md:grid-cols-3 gap-12 border-t border-zinc-200 pt-16">
-        {valuesData.map((val, idx) => (
-          <div key={idx}>
-            <RevealText text={val.num} className="text-4xl font-thin text-zinc-300 mb-6" />
-            <RevealText text={val.title} className="text-2xl font-light text-zinc-950 mb-4" />
-            <RevealText text={val.desc} className="text-zinc-500 font-light leading-relaxed" />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-40">
-        <RevealText text="LEADERSHIP" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="grid md:grid-cols-3 gap-12 border-t border-zinc-200 pt-16">
-          {teamData.map((member, idx) => (
-            <Interactive key={idx} className="group">
-              <div className="w-full aspect-[3/4] overflow-hidden mb-6 bg-zinc-100 rounded-3xl shadow-sm">
-                <img src={member.image} alt={member.name} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out" />
-              </div>
-              <RevealText text={member.name} className="text-2xl font-light text-zinc-950 mb-1" />
-              <RevealText text={member.role} className="text-xs tracking-widest uppercase text-zinc-400 font-semibold" delay={100} />
-            </Interactive>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-40">
-        <RevealText text="MILESTONES" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="border-t border-zinc-200 pt-16 space-y-16">
-          {milestonesData.map((milestone, idx) => (
-            <div key={idx} className="grid md:grid-cols-4 gap-8 md:gap-12 items-start group">
-              <RevealText text={milestone.year} className="text-4xl md:text-5xl font-thin text-zinc-300 group-hover:text-zinc-950 transition-colors duration-500" />
-              <div className="md:col-span-3 border-l border-zinc-200 pl-8 md:pl-12">
-                <RevealText text={milestone.title} className="text-2xl font-light text-zinc-950 mb-4" />
-                <RevealText text={milestone.desc} className="text-zinc-500 font-light leading-relaxed max-w-2xl" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-40">
-        <RevealText text="RECOGNITION" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="grid md:grid-cols-3 gap-8 border-t border-zinc-200 pt-16">
-          {awardsData.map((award, idx) => (
-            <div key={idx} className="bg-[#fafafa] p-8 md:p-12 rounded-3xl border border-zinc-100 hover:border-zinc-300 transition-colors duration-500">
-              <RevealText text={award.year} className="text-xs tracking-[0.2em] uppercase text-zinc-400 font-semibold mb-6" />
-              <RevealText text={award.title} className="text-xl md:text-2xl font-light text-zinc-950 mb-4" />
-              <RevealText text={award.category} className="text-sm text-zinc-500 font-light" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
-
-    <Section className="bg-zinc-950 text-white mt-32 md:mt-40 rounded-[2rem] md:rounded-[3rem] shadow-xl mx-4 md:mx-12 lg:mx-16" innerClassName="flex flex-col md:flex-row gap-16 items-center">
-      <div className="w-full md:w-1/2">
-        <RevealText text="SUSTAINABILITY" className="text-xs tracking-[0.3em] uppercase text-zinc-500 font-semibold mb-8" />
-        <RevealText text="Building for the next century." className="text-4xl md:text-6xl font-light tracking-tight mb-8 text-zinc-200" />
-        <RevealText text="Our commitment extends beyond aesthetics. We integrate passive heating, solar readiness, and ethically sourced timber into our standard specifications, ensuring a minimal footprint and maximum efficiency." className="text-lg text-zinc-400 font-light leading-relaxed mb-8" delay={100} />
-      </div>
-      <div className="w-full md:w-1/2 h-[400px] rounded-3xl overflow-hidden">
-          <UnveilImage src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Sustainable details" className="w-full h-full object-cover opacity-80" />
-      </div>
-    </Section>
-
-    {/* NEW: Culture & Community */}
-    <Section className="bg-white mt-32 md:mt-40">
-      <RevealText text="CULTURE" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-      <div className="grid md:grid-cols-2 gap-16 items-center">
-        <div className="order-2 md:order-1 h-[400px] md:h-[500px] rounded-3xl overflow-hidden shadow-sm">
-           <UnveilImage src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Team Culture" className="w-full h-full object-cover" />
-        </div>
-        <div className="order-1 md:order-2">
-          <RevealText text="Beyond the blueprint." className="text-4xl md:text-6xl font-light tracking-tight text-zinc-950 mb-8" />
-          <RevealText text="We foster a collaborative environment where architects, project managers, and builders work side-by-side. Our commitment extends to the local Auckland community through active sponsorship of sustainable design initiatives and youth trade apprenticeships." className="text-lg text-zinc-500 font-light leading-relaxed" />
-        </div>
-      </div>
-    </Section>
-
-    <Section className="bg-[#fafafa] border-t border-zinc-200 mt-32 md:mt-40 text-center" innerClassName="flex flex-col items-center">
-        <RevealText text="CAREERS" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-        <RevealText text="Build with us." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-8" />
-        <RevealText text="We are always looking for visionary architects, rigorous project managers, and master builders to join our growing team." className="text-xl text-zinc-500 font-light max-w-2xl leading-relaxed mb-12" delay={100} />
-        <Interactive>
-          <button className="bg-zinc-950 text-white px-8 py-4 text-xs tracking-[0.2em] uppercase font-semibold rounded-full hover:bg-zinc-800 transition-colors flex items-center gap-2">
-            View Open Positions <ArrowRight className="w-4 h-4" />
-          </button>
-        </Interactive>
-    </Section>
-  </div>
-);
-
-const ServicesPage = () => (
-  <div className="animate-in fade-in duration-1000 bg-[#fafafa] min-h-screen pt-32 md:pt-48 pb-32">
-    <Section noVerticalPadding>
-      <RevealText text="OUR EXPERTISE" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-      <RevealText text="End-to-end" className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950" />
-      <RevealText text="development." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-32" delay={100} />
-
-      <div className="space-y-32">
-        {servicesData.map((service, idx) => (
-          <div key={idx} className={`flex flex-col ${idx % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-16 lg:gap-24`}>
-            <div className="w-full lg:w-1/2 h-[400px] md:h-[500px] rounded-3xl overflow-hidden shadow-sm">
-              <UnveilImage src={service.image} alt={service.title} className="w-full h-full object-cover" />
-            </div>
-            <div className="w-full lg:w-1/2">
-              <RevealText text={`0${idx + 1}`} className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-6" />
-              <RevealText text={service.title} className="text-4xl md:text-5xl font-light text-zinc-950 mb-6" />
-              <RevealText text={service.desc} className="text-xl text-zinc-500 font-light leading-relaxed mb-8" />
-              <ul className="space-y-4 border-t border-zinc-200 pt-8">
-                {service.features?.map((item, i) => (
-                   <li key={i} className="flex items-center text-zinc-600 font-light">
-                      <span className="w-1.5 h-1.5 bg-zinc-950 rounded-full mr-4"></span>
-                      <RevealText text={item} delay={i * 50} />
-                   </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-40 border-t border-zinc-200 pt-32">
-        <RevealText text="THE PILLAR ADVANTAGE" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="grid md:grid-cols-2 gap-24">
-          <div>
-             <RevealText text="Why partner with us." className="text-4xl md:text-6xl font-light tracking-tight text-zinc-950 mb-8" />
-             <RevealText text="We eliminate the friction typically associated with property development. By consolidating design, consent, and construction under one roof, we drastically reduce timelines and mitigate financial risk." className="text-xl text-zinc-500 font-light leading-relaxed" delay={100} />
-          </div>
-          <div className="space-y-12">
-            {[
-              { label: 'Single Point of Contact', desc: 'No more juggling architects, engineers, and builders.' },
-              { label: 'Fixed Price Certainty', desc: 'Comprehensive scoping means no unexpected variations.' },
-              { label: 'Speed to Market', desc: 'Parallel processing of consents and procurement saves months.' }
-            ].map((adv, idx) => (
-              <div key={idx} className="border-b border-zinc-200 pb-8">
-                <RevealText text={adv.label} className="text-2xl font-light text-zinc-950 mb-2" delay={idx * 100} />
-                <RevealText text={adv.desc} className="text-zinc-500 font-light" delay={idx * 100 + 50} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* NEW: Featured Case Study */}
-      <div className="mt-40 border-t border-zinc-200 pt-32">
-        <RevealText text="CASE STUDY" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="bg-zinc-950 rounded-3xl overflow-hidden text-white flex flex-col md:flex-row shadow-xl">
-          <div className="w-full md:w-1/2 p-12 md:p-16 lg:p-24 flex flex-col justify-center">
-             <RevealText text="The Epsom Transformation" className="text-3xl md:text-5xl font-light tracking-tight mb-6" />
-             <RevealText text="How we took a subdivided 400sqm site and delivered a multi-award winning luxury family home within a strict 9-month timeframe, completely managing the resource consent process." className="text-zinc-400 font-light leading-relaxed mb-8" delay={100} />
-             <Interactive>
-               <button className="flex items-center gap-2 text-xs tracking-widest uppercase font-semibold hover:text-zinc-300 transition-colors">
-                 Read Full Study <ArrowRight className="w-4 h-4" />
-               </button>
-             </Interactive>
-          </div>
-          <div className="w-full md:w-1/2 h-[400px] md:h-auto relative group">
-             <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Case Study" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-[2s] ease-out" />
-          </div>
-        </div>
-      </div>
-    </Section>
-
-    <Section className="bg-zinc-50 border-t border-zinc-200 mt-32 md:mt-40 text-center">
-      <RevealText text="OUR PARTNERS" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16 text-center" />
-      <div className="grid md:grid-cols-3 gap-12 text-center">
-        {[
-          { title: 'Private Homebuyers', desc: 'Families looking for bespoke, architectural standalone homes.' },
-          { title: 'Property Investors', desc: 'Individuals seeking high-yield, low-maintenance townhouses.' },
-          { title: 'Landowners', desc: 'Owners looking to unlock the equity in their land via subdivision.' }
-        ].map((type, idx) => (
-            <div key={idx}>
-              <RevealText text={type.title} className="text-2xl font-light text-zinc-950 mb-4" />
-              <RevealText text={type.desc} className="text-zinc-500 font-light leading-relaxed" />
-            </div>
-        ))}
-      </div>
-    </Section>
-  </div>
-);
-
-const ProjectsPage = () => (
-  <div className="animate-in fade-in duration-1000 bg-[#fafafa] min-h-screen pt-32 md:pt-48 pb-32">
-    <Section noVerticalPadding>
-      <RevealText text="PORTFOLIO" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-      <RevealText text="Selected Works." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-24" />
-
-      <div className="grid md:grid-cols-2 gap-x-12 gap-y-24">
-        {projectsData.map((project, idx) => (
-          <Interactive key={project.id} className="group cursor-pointer">
-            <div className={`w-full ${idx % 2 === 1 ? 'md:mt-32' : ''}`}>
-              <UnveilImage src={project.image} alt={project.title} className="w-full aspect-[4/5] md:aspect-[3/4] mb-8 rounded-3xl shadow-sm" />
-              <div className="flex justify-between items-start border-t border-zinc-200 pt-6">
-                <div>
-                  <h3 className="text-2xl font-light text-zinc-950 mb-2">{project.title}</h3>
-                  <p className="text-zinc-500 text-sm">{project.location}</p>
-                </div>
-                <span className="text-xs tracking-widest uppercase text-zinc-400 font-semibold">{project.status}</span>
-              </div>
-            </div>
-          </Interactive>
-        ))}
-      </div>
-
-      <div className="mt-40 pt-32 border-t border-zinc-200">
-        <RevealText text="ON THE HORIZON" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <RevealText text="Future Developments." className="text-4xl md:text-6xl font-light tracking-tight text-zinc-950 mb-16" />
-        
-        <div className="flex flex-col">
-          {futureProjectsData.map((proj, idx) => (
-            <div key={idx} className="group flex flex-col md:flex-row justify-between items-start md:items-center py-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors px-4 -mx-4 cursor-default">
-              <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-12 w-full">
-                <RevealText text={proj.title} delay={idx * 50} className="text-2xl md:text-3xl font-light text-zinc-950" />
-                <RevealText text={proj.location} delay={idx * 50 + 50} className="text-sm tracking-widest uppercase text-zinc-500 font-semibold" />
-              </div>
-              <div className="mt-4 md:mt-0 flex-shrink-0">
-                <RevealText text={`Expected ${proj.expected}`} delay={idx * 50 + 100} className="text-xs tracking-[0.2em] uppercase text-zinc-400 font-semibold bg-white border border-zinc-200 px-4 py-2 rounded-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* NEW: Project Statistics / Impact */}
-      <div className="mt-40 pt-32 border-t border-zinc-200">
-         <RevealText text="OUR IMPACT" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-         <div className="grid md:grid-cols-4 gap-12 bg-zinc-950 rounded-3xl p-12 lg:p-16 text-white shadow-xl">
-            {[
-              { val: '$200M+', label: 'Gross Development Value' },
-              { val: '600+', label: 'Dwellings Completed' },
-              { val: '12', label: 'Suburbs Transformed' },
-              { val: '100%', label: 'Delivery Rate' }
-            ].map((stat, idx) => (
-              <div key={idx} className="flex flex-col">
-                <RevealText text={stat.val} delay={idx * 100} className="text-4xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-4" />
-                <RevealText text={stat.label} delay={idx * 100 + 50} className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-zinc-500 font-semibold" />
-              </div>
-            ))}
-         </div>
-      </div>
-    </Section>
-  </div>
-);
-
-const GalleryPage = () => (
-  <div className="animate-in fade-in duration-1000 bg-[#fafafa] min-h-screen pt-32 md:pt-48 pb-32">
-    <Section noVerticalPadding>
-      <RevealText text="GALLERY" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-      <RevealText text="Visual Archive." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-24" />
-
-      <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-        {galleryData.map((src, idx) => (
-          <Interactive key={idx} className="break-inside-avoid relative group overflow-hidden block rounded-2xl md:rounded-3xl bg-zinc-200 shadow-sm">
-            <UnveilImage src={src} alt={`Gallery Image ${idx + 1}`} className="w-full h-auto object-cover transition-transform duration-[2.5s] group-hover:scale-105 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-            <div className="absolute inset-0 bg-zinc-950/0 group-hover:bg-zinc-950/30 transition-colors duration-500 flex items-center justify-center">
-              <Plus className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-all duration-500 transform scale-50 group-hover:scale-100" strokeWidth={1} />
-            </div>
-          </Interactive>
-        ))}
-      </div>
-
-      {/* NEW: Motion / Cinematic */}
-      <div className="mt-40 pt-32 border-t border-zinc-200">
-        <RevealText text="IN MOTION" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16" />
-        <div className="w-full aspect-video md:h-[700px] rounded-3xl overflow-hidden relative group bg-zinc-950 shadow-sm">
-           <UnveilVideo 
-             src="https://cdn.coverr.co/videos/coverr-walking-through-a-modern-house-2525/1080p.mp4" 
-             className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-1000"
-           />
-           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 transition-transform duration-500 group-hover:scale-110">
-                 <Play className="w-8 h-8 text-white ml-1" fill="currentColor" />
-              </div>
-           </div>
-        </div>
-      </div>
-    </Section>
-  </div>
-);
-  
-const ContactPage = () => {
-  // AI State
-  const [aiInput, setAiInput] = useState('');
-  const [aiOutput, setAiOutput] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [enquiryMessage, setEnquiryMessage] = useState('');
-  const [activeTab, setActiveTab] = useState('direct');
-
-  const handleGenerate = async () => {
-    if (!aiInput.trim()) return;
-    setIsGenerating(true);
-    setAiOutput('');
-    const result = await generateAIBrief(aiInput);
-    setAiOutput(result);
-    setIsGenerating(false);
-  };
-
-  const attachToEnquiry = () => {
-    setEnquiryMessage(`AI GENERATED BRIEF:\n${aiOutput}\n\nADDITIONAL NOTES:\n`);
-    setActiveTab('direct');
-  };
-
-  return (
-    <div className="animate-in fade-in duration-1000 bg-white min-h-screen pt-32 md:pt-48 pb-32">
-      <Section noVerticalPadding>
-        <div className="grid lg:grid-cols-2 gap-24">
-          
-          {/* Left Column: Info & Tab Toggles */}
-          <div>
-            <RevealText text="CONTACT" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-            <RevealText text="Start the" className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950" />
-            <RevealText text="conversation." className="text-5xl md:text-7xl font-light tracking-tight text-zinc-950 mb-16" delay={100} />
-            
-            <div className="flex gap-8 border-b border-zinc-200 mb-12">
-              <Interactive>
-                <button 
-                  onClick={() => setActiveTab('direct')}
-                  className={`pb-4 text-xs tracking-[0.2em] uppercase font-semibold transition-colors relative ${activeTab === 'direct' ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-600'}`}
-                >
-                  Direct Enquiry
-                  {activeTab === 'direct' && <span className="absolute bottom-0 left-0 w-full h-[1px] bg-zinc-950"></span>}
-                </button>
-              </Interactive>
-              <Interactive>
-                <button 
-                  onClick={() => setActiveTab('ai')}
-                  className={`pb-4 text-xs tracking-[0.2em] uppercase font-semibold transition-colors relative flex items-center gap-2 ${activeTab === 'ai' ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-600'}`}
-                >
-                  ✨ AI Architect
-                  {activeTab === 'ai' && <span className="absolute bottom-0 left-0 w-full h-[1px] bg-zinc-950"></span>}
-                </button>
-              </Interactive>
-            </div>
-
-            <div className="space-y-12">
-              {[
-                { label: 'Visit', val: '123 Architecture Way\nAuckland CBD 1010' },
-                { label: 'Call', val: '+64 9 123 4567' },
-                { label: 'Email', val: 'info@pillarproperties.co.nz' }
-              ].map((item, idx) => (
-                <div key={idx} className="border-t border-zinc-200 pt-6">
-                  <RevealText text={item.label} className="text-xs tracking-[0.2em] uppercase text-zinc-400 font-semibold mb-4" />
-                  <RevealText text={item.val} className="text-xl md:text-2xl font-light text-zinc-950 whitespace-pre-line" delay={100} />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Column: Dynamic Form / AI Interface */}
-          <div className="lg:mt-32 bg-[#fafafa] p-8 md:p-16 border border-zinc-100 min-h-[600px] flex flex-col rounded-3xl shadow-sm">
-            {activeTab === 'direct' ? (
-              <form className="space-y-12 animate-in fade-in duration-500" onSubmit={(e) => e.preventDefault()}>
-                <div className="relative">
-                  <input type="text" placeholder="Name" required className="w-full bg-transparent border-b border-zinc-300 py-4 text-xl font-light text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors" />
-                </div>
-                <div className="relative">
-                  <input type="email" placeholder="Email Address" required className="w-full bg-transparent border-b border-zinc-300 py-4 text-xl font-light text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors" />
-                </div>
-                <div className="relative">
-                  <select defaultValue="" className="w-full bg-transparent border-b border-zinc-300 py-4 text-xl font-light text-zinc-400 focus:outline-none focus:border-zinc-950 focus:text-zinc-950 transition-colors appearance-none cursor-pointer">
-                    <option value="" disabled>Nature of Enquiry</option>
-                    <option value="buy">Buying a Home</option>
-                    <option value="dev">Development Partnership</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                <div className="relative">
-                  <textarea 
-                    value={enquiryMessage}
-                    onChange={(e) => setEnquiryMessage(e.target.value)}
-                    placeholder="Project Details" 
-                    rows={4} 
-                    required 
-                    className="w-full bg-transparent border-b border-zinc-300 py-4 text-xl font-light text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors resize-none"
-                  ></textarea>
-                </div>
-                <Interactive>
-                  <button type="submit" className="w-full bg-zinc-950 text-white py-6 text-sm tracking-[0.2em] uppercase font-semibold hover:bg-zinc-800 transition-colors rounded-2xl">
-                    Submit Enquiry
-                  </button>
-                </Interactive>
-              </form>
-            ) : (
-              <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-8 duration-500">
-                <h3 className="text-2xl font-light text-zinc-950 mb-4">Vision to Reality.</h3>
-                <p className="text-zinc-500 font-light mb-8">Describe your ideal property, lifestyle requirements, or investment goals. Our AI Architect will instantly draft a preliminary project brief tailored to Auckland.</p>
-                
-                <textarea 
-                  value={aiInput}
-                  onChange={(e) => setAiInput(e.target.value)}
-                  placeholder="e.g. A 4-bedroom minimalist home in Epsom with a pool, focusing on natural light and concrete materials..." 
-                  rows={4} 
-                  className="w-full bg-transparent border-b border-zinc-300 py-4 text-xl font-light text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors resize-none mb-8"
-                ></textarea>
-                
-                {!aiOutput && !isGenerating && (
-                  <Interactive>
-                    <button 
-                      onClick={handleGenerate}
-                      className="w-full bg-zinc-100 text-zinc-950 border border-zinc-200 py-6 text-sm tracking-[0.2em] uppercase font-semibold hover:bg-zinc-200 transition-colors flex justify-center items-center gap-2 rounded-2xl"
-                    >
-                      ✨ Generate Brief
-                    </button>
-                  </Interactive>
-                )}
-
-                {isGenerating && (
-                  <div className="flex justify-center items-center py-12">
-                    <div className="w-6 h-6 border-2 border-zinc-300 border-t-zinc-950 rounded-full animate-spin"></div>
-                    <span className="ml-4 text-xs tracking-widest uppercase text-zinc-400 font-semibold animate-pulse">Consulting Architect...</span>
-                  </div>
-                )}
-
-                {aiOutput && !isGenerating && (
-                  <div className="flex-1 flex flex-col animate-in fade-in duration-700">
-                    <div className="flex-1 bg-white p-6 border border-zinc-200 overflow-y-auto mb-8 rounded-2xl">
-                      <pre className="whitespace-pre-wrap font-sans text-sm text-zinc-600 leading-relaxed">
-                        {aiOutput}
-                      </pre>
-                    </div>
-                    <Interactive>
-                      <button 
-                        onClick={attachToEnquiry}
-                        className="w-full bg-zinc-950 text-white py-6 text-sm tracking-[0.2em] uppercase font-semibold hover:bg-zinc-800 transition-colors flex justify-center items-center gap-2 rounded-2xl"
-                      >
-                        Attach to Enquiry <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </Interactive>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </Section>
-
-      {/* Map & Locations Section */}
-      <Section className="bg-white border-t border-zinc-200 mt-16 md:mt-32" noVerticalPadding>
-        <div className="py-24 md:py-32 grid lg:grid-cols-3 gap-16 items-start">
-          <div className="lg:col-span-1">
-            <RevealText text="OUR LOCATIONS" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-8" />
-            <RevealText text="Find us across Auckland." className="text-4xl md:text-5xl font-light tracking-tight text-zinc-950 mb-12" />
-            
-            <div className="space-y-8">
-              <div>
-                <h4 className="text-lg font-medium text-zinc-950 mb-2">Head Office</h4>
-                <p className="text-sm text-zinc-500 font-light">123 Architecture Way<br/>Auckland CBD 1010</p>
-              </div>
-              <div className="border-t border-zinc-200 pt-8">
-                <h4 className="text-lg font-medium text-zinc-950 mb-4">Active Development Sites</h4>
-                <ul className="space-y-4">
-                  <li className="flex items-start gap-3 text-sm text-zinc-500 font-light">
-                    <MapPin className="w-4 h-4 mt-0.5 text-zinc-400 shrink-0" />
-                    Parnell Ascend, Parnell
-                  </li>
-                  <li className="flex items-start gap-3 text-sm text-zinc-500 font-light">
-                    <MapPin className="w-4 h-4 mt-0.5 text-zinc-400 shrink-0" />
-                    Orakei Basin Villas, Orakei
-                  </li>
-                  <li className="flex items-start gap-3 text-sm text-zinc-500 font-light">
-                    <MapPin className="w-4 h-4 mt-0.5 text-zinc-400 shrink-0" />
-                    Grey Lynn Urban, Grey Lynn
-                  </li>
-                  <li className="flex items-start gap-3 text-sm text-zinc-500 font-light">
-                    <MapPin className="w-4 h-4 mt-0.5 text-zinc-400 shrink-0" />
-                    Peninsula Terraces, Te Atatu
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          
-          <div className="lg:col-span-2 h-[400px] md:h-[600px] bg-zinc-100 rounded-3xl overflow-hidden shadow-sm relative grayscale-[50%] hover:grayscale-0 transition-all duration-700">
-            <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d102148.9740618037!2d174.68652391054366!3d-36.86214309320956!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6d0d47e6736a4ceb%3A0x500ef6143a29917!2sAuckland%2C%20New%20Zealand!5e0!3m2!1sen!2sus!4v1709214000000!5m2!1sen!2sus" 
-              width="100%" 
-              height="100%" 
-              style={{ border: 0 }} 
-              allowFullScreen="" 
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0 w-full h-full object-cover"
-              title="Auckland Map"
-            ></iframe>
-          </div>
-        </div>
-      </Section>
-
-      {/* NEW: Newsletter / Stay Connected */}
-      <Section className="bg-zinc-950 text-white border-t border-zinc-800 text-center" innerClassName="py-24 md:py-32 flex flex-col items-center">
-         <RevealText text="STAY UPDATED" className="text-xs tracking-[0.3em] uppercase text-zinc-500 font-semibold mb-8" />
-         <RevealText text="Subscribe to our journal." className="text-4xl md:text-5xl font-light tracking-tight text-white mb-8" />
-         <RevealText text="Get the latest insights on Auckland's property market, architectural trends, and exclusive early access to upcoming developments." className="text-zinc-400 font-light max-w-xl leading-relaxed mb-12" delay={100} />
-         
-         <form className="w-full max-w-md flex relative" onSubmit={(e) => e.preventDefault()}>
-           <input type="email" placeholder="Enter your email" className="w-full bg-transparent border-b border-zinc-700 py-4 text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors pr-12" required />
-           <button type="submit" className="absolute right-0 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors p-2">
-             <ArrowRight className="w-5 h-5" />
-           </button>
-         </form>
-      </Section>
-
-      {/* What Happens Next Section */}
-      <Section className="border-t border-zinc-200 bg-zinc-50 text-center">
-        <div className="max-w-5xl mx-auto">
-          <RevealText text="THE PROCESS" className="text-xs tracking-[0.3em] uppercase text-zinc-400 font-semibold mb-16 text-center" />
-          <RevealText text="What happens next?" className="text-4xl md:text-5xl font-light tracking-tight text-zinc-950 mb-20 text-center" />
-          
-          <div className="grid md:grid-cols-3 gap-12 relative">
-            {/* Desktop connecting line */}
-            <div className="hidden md:block absolute top-6 left-[15%] right-[15%] h-[1px] bg-zinc-200 -z-10"></div>
-            
-            {[
-              { step: '01', title: 'Review', desc: 'Our architecture and development team reviews your enquiry and initial requirements within 24 hours.' },
-              { step: '02', title: 'Consultation', desc: 'We schedule a complimentary 45-minute discovery call to discuss site feasibility and your architectural vision.' },
-              { step: '03', title: 'Proposal', desc: 'We present a high-level conceptual brief, projected timelines, and a structural fee estimate.' }
-            ].map((item, idx) => (
-              <div key={idx} className="relative flex flex-col items-center text-center px-6">
-                <div className="w-12 h-12 bg-white border border-zinc-200 rounded-full flex items-center justify-center text-xs tracking-widest font-semibold text-zinc-950 mb-8">
-                  <RevealText text={item.step} delay={idx * 100} />
-                </div>
-                <RevealText text={item.title} className="text-2xl font-light text-zinc-950 mb-4" delay={idx * 100 + 50} />
-                <RevealText text={item.desc} className="text-sm text-zinc-500 font-light leading-relaxed" delay={idx * 100 + 100} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-    </div>
-  );
 };
 
 
-// --- MAIN APP COMPONENT ---
-
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
+/* --- CUSTOM HOOKS & ANIMATIONS --- */
+function useIntersectionObserver(options) {
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const styleSheet = document.createElement("style");
-    styleSheet.type = "text/css";
-    styleSheet.innerText = ultraModernStyles;
-    document.head.appendChild(styleSheet);
-    
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    
+    const currentRef = ref.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.unobserve(entry.target);
+      }
+    }, options);
+
+    if (currentRef) observer.observe(currentRef);
     return () => {
-      document.head.removeChild(styleSheet);
-      window.removeEventListener('scroll', handleScroll);
+      if (currentRef) observer.unobserve(currentRef);
     };
+  }, [options]);
+
+  return [ref, isVisible];
+}
+
+const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
+  const options = useMemo(() => ({ threshold: 0.1, rootMargin: '0px 0px -50px 0px' }), []);
+  const [ref, isVisible] = useIntersectionObserver(options);
+  
+  let transform = 'translate-y-8';
+  if (direction === 'down') transform = '-translate-y-8';
+  if (direction === 'left') transform = 'translate-x-8';
+  if (direction === 'right') transform = '-translate-x-8';
+  if (direction === 'none') transform = 'scale-95';
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        isVisible ? 'opacity-100 translate-x-0 translate-y-0 scale-100' : `opacity-0 ${transform}`
+      } ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+};
+
+// Trust-building animated counter
+const CountUp = ({ end, duration = 2000, prefix = '', suffix = '' }) => {
+  const [count, setCount] = useState(0);
+  const options = useMemo(() => ({ threshold: 0.5 }), []);
+  const [ref, isVisible] = useIntersectionObserver(options);
+  
+  useEffect(() => {
+    if (!isVisible) return;
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      setCount(Math.floor(easeProgress * end));
+      if (progress < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+  }, [isVisible, end, duration]);
+
+  return <span ref={ref}>{prefix}{count}{suffix}</span>;
+};
+
+// FAQ Accordion Component
+const FaqItem = ({ question, answer }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="border-b border-slate-200 py-6">
+      <button 
+        onClick={() => setIsOpen(!isOpen)} 
+        className="flex w-full justify-between items-center text-left focus:outline-none group"
+      >
+        <h4 className="text-lg font-medium text-slate-900 group-hover:text-sky-600 transition-colors pr-8">{question}</h4>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${isOpen ? 'bg-sky-50 text-sky-600' : 'bg-slate-50 text-slate-400 group-hover:bg-slate-100'}`}>
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
+      <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-96 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+        <p className="text-slate-500 font-light leading-relaxed">{answer}</p>
+      </div>
+    </div>
+  );
+};
+
+/* --- MAIN APP --- */
+export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // AI Valuation State
+  const [addressInput, setAddressInput] = useState("");
+  const [isValuating, setIsValuating] = useState(false);
+  const [valuationReport, setValuationReport] = useState("");
+
+  // AI Chat State
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState("");
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const [chatMessages, setChatMessages] = useState([
+    { role: 'ai', text: 'Hi! I am the AI assistant for Team Kohli. How can I help you with your real estate journey today?' }
+  ]);
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    setIsMenuOpen(false);
-  }, [currentPage]);
+    if (chatEndRef.current) {
+      chatEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [chatMessages, isChatOpen]);
 
-  const navLinks = ['home', 'about', 'services', 'projects', 'gallery', 'contact'];
+  const handleGetValuation = async () => {
+    if (!addressInput.trim()) return;
+    setIsValuating(true);
+    setValuationReport("");
+    
+    try {
+      const systemInst = "You are a highly professional real estate market analyst for Team Esh Kohli in Auckland, NZ.";
+      const prompt = `Provide a brief, 2-3 sentence market overview for the real estate area of: ${addressInput}. Mention current buyer demand, general vibe, and market trends. Keep it highly professional and encouraging. Assume the location is in or near Auckland, NZ unless specified otherwise. End exactly with this sentence: "For a precise, data-driven valuation of your specific property, book a strategy call with Esh."`;
+      
+      const report = await fetchGemini(prompt, systemInst);
+      setValuationReport(report);
+    } catch(e) {
+      setValuationReport("Unable to fetch real-time market data at this moment. Please contact Esh directly for a comprehensive valuation.");
+    } finally {
+      setIsValuating(false);
+    }
+  };
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    
+    const userMsg = { role: 'user', text: chatInput };
+    const updatedMessages = [...chatMessages, userMsg];
+    setChatMessages(updatedMessages);
+    setChatInput("");
+    setIsChatLoading(true);
+
+    try {
+      const systemInst = "You are the AI assistant for Esh Kohli, a top 1% real estate agent in South Auckland, New Zealand. Answer questions about buying, selling, the local real estate market, and Team Kohli's services. Keep answers concise (1-3 sentences), highly professional, and friendly. Do not invent fake property listings. If asked about specific home prices, advise them to book a call with Esh. Use a premium, helpful tone.";
+      
+      const aiText = await fetchGemini(null, systemInst, updatedMessages);
+      setChatMessages(prev => [...prev, { role: 'ai', text: aiText }]);
+    } catch (e) {
+      setChatMessages(prev => [...prev, { role: 'ai', text: "Sorry, I'm having trouble connecting right now. Please call or email Team Kohli directly." }]);
+    } finally {
+      setIsChatLoading(false);
+    }
+  };
+
+  /* --- DATA ARRAYS --- */
+  const properties = [
+    { id: 1, price: "$1,250,000", title: "Woodland Glass Villa", address: "124 Beverly Hills, California", beds: 4, baths: 3, sqft: "3,200", img: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", tag: "Popular" },
+    { id: 2, price: "$850,000", title: "Modern Skyline Penthouse", address: "89 Manhattan Ave, New York", beds: 3, baths: 2, sqft: "2,100", img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", tag: "New" },
+    { id: 3, price: "$2,100,000", title: "Sunset Beach Mansion", address: "45 Ocean Drive, Miami", beds: 5, baths: 4, sqft: "5,400", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", tag: "Luxury" }
+  ];
+
+  const features = [
+    { icon: LineChart, title: "Data-Driven Pricing", desc: "Esh leverages hyper-local market analytics to price your property perfectly, maximizing your return without letting it sit stagnant." },
+    { icon: Users, title: "Private Buyer Network", desc: "Gain exclusive access to Esh's private database of high-net-worth individuals and actively searching, pre-approved buyers." },
+    { icon: Target, title: "Masterful Negotiation", desc: "With hundreds of successful closings, Esh personally handles the negotiation table to ensure you leave no money behind." }
+  ];
+
+  const processSteps = [
+    { step: "01", title: "Strategic Valuation", desc: "We don't just guess. We analyze recent sales, market trends, and unique property features." },
+    { step: "02", title: "Premium Positioning", desc: "From high-end staging to cinematic video tours, we make your property visually undeniable." },
+    { step: "03", title: "Targeted Campaigns", desc: "Your listing is pushed aggressively across digital channels and our private broker network." },
+    { step: "04", title: "Closing the Deal", desc: "We manage the complexities of contracts and negotiations to secure the best possible terms." }
+  ];
+
+  const neighborhoods = [
+    { name: "Papatoetoe", props: "14 Active Listings", img: "https://images.unsplash.com/photo-1515263487990-61b07816b324?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+    { name: "Mangere Bridge", props: "8 Active Listings", img: "https://images.unsplash.com/photo-1449844908441-8829872d2607?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+    { name: "Manurewa", props: "22 Active Listings", img: "https://images.unsplash.com/photo-1510627498534-cf7e9002facc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+    { name: "Flat Bush", props: "19 Active Listings", img: "https://images.unsplash.com/photo-1605276374104-aa237a7b9711?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+    { name: "Karaka", props: "5 Active Listings", img: "https://images.unsplash.com/photo-1588880331179-bc9b93a8cb65?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+    { name: "Papakura", props: "11 Active Listings", img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" }
+  ];
+
+  const faqs = [
+    { q: "How do you determine my home's value?", a: "We use a combination of recent comparative sales (CMA), current market trends, neighborhood demand, and the unique premium features of your specific property to formulate a highly accurate, aggressive pricing strategy." },
+    { q: "Should I renovate before selling?", a: "Not always. Certain renovations yield a high ROI, while others do not. During our initial strategy call, we will walk through your property and advise you on exactly what to touch (and what to leave alone) to maximize your sale price." },
+    { q: "How long does the selling process take?", a: "While the Auckland market fluctuates, our average days-on-market is significantly lower than the industry average. From staging and photography to the final gavel, a typical campaign runs 3 to 4 weeks before a successful auction or negotiation." },
+    { q: "Do you have buyers looking right now?", a: "Yes. Team Kohli maintains a private, actively managed database of pre-approved buyers, investors, and high-net-worth individuals actively looking for properties in South Auckland." }
+  ];
+
+  const press = [
+    { quote: "Esh Kohli is redefining how premium real estate is marketed and sold in the South Auckland sector.", source: "Forbes Real Estate", logo: "Forbes" },
+    { quote: "A masterclass in negotiation and digital property positioning.", source: "The Wall Street Journal", logo: "WSJ" },
+    { quote: "Team Kohli consistently shatters local neighborhood records through their relentless buyer network.", source: "Luxury Property Mag", logo: "Luxury Real Estate" }
+  ];
+
+  const testimonials = [
+    { id: 1, name: "Sarah & James Mitchell", role: "First-Time Buyers", text: "Esh and his team made what we thought would be a terrifying process feel like a breeze. Their transparency and dedication to finding us the perfect home was unmatched.", rating: 5 },
+    { id: 2, name: "David Chen", role: "Property Investor", text: "I've worked with dozens of agents over the last decade. The level of market insight and negotiation skill Team Kohli brings to the table is simply on another level.", rating: 5 },
+    { id: 3, name: "Elena Rodriguez", role: "Seller", text: "They sold our property in just 14 days over the asking price. The marketing campaign was flawless, and the communication was exceptional from day one.", rating: 5 }
+  ];
 
   return (
-    <CursorContext.Provider value={{ isHovering, setIsHovering }}>
-      <div className="min-h-screen flex flex-col font-sans text-zinc-950 selection:bg-zinc-950 selection:text-white bg-[#fafafa] overflow-x-hidden relative">
-        
-        <CustomCursor />
+    <div className="bg-[#fafafa] text-slate-800 font-sans min-h-screen selection:bg-sky-500 selection:text-white pb-16 md:pb-0 relative overflow-x-hidden">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap');
+        .font-sans { font-family: 'Montserrat', sans-serif; }
+        .glass-nav { 
+          background: rgba(15, 23, 42, 0.4); 
+          backdrop-filter: blur(16px); 
+          -webkit-backdrop-filter: blur(16px); 
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+      `}</style>
 
-        {/* Minimal Header with Uniform Padding Container */}
-        <header className={`fixed w-full z-50 transition-all duration-700 ease-out px-[3%] ${scrolled ? 'py-2 md:py-4 bg-white/95 backdrop-blur-sm shadow-sm' : 'py-4 md:py-6'}`}>
-          <div className="w-full max-w-[1600px] mx-auto flex justify-between items-center">
+      {/* Floating Action Button & AI Chat Modal */}
+      <div className="fixed bottom-6 right-6 z-[100]">
+        {isChatOpen && (
+          <div className="absolute bottom-20 right-0 w-[90vw] sm:w-[350px] bg-white rounded-md shadow-2xl border border-slate-200 overflow-hidden flex flex-col transition-all origin-bottom-right">
+            <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Bot className="w-5 h-5 text-sky-400" />
+                <span className="font-medium text-sm">Esh's AI Assistant</span>
+              </div>
+              <button onClick={() => setIsChatOpen(false)} className="text-slate-400 hover:text-white transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             
-            {/* Logo */}
-            <div className="flex items-center z-10">
-              <Interactive onClick={() => setCurrentPage('home')}>
-                <img 
-                  src="https://static.wixstatic.com/media/548938_1509800225e542a4a2d4144aa68163e9~mv2.png" 
-                  alt="Pillar Properties" 
-                  className={`w-auto cursor-pointer object-contain transition-all duration-700 ${scrolled ? 'h-6 md:h-7' : 'h-7 md:h-9'}`}
-                />
-              </Interactive>
+            <div className="h-80 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-4">
+              {chatMessages.map((msg, i) => (
+                <div key={i} className={`flex ${msg.role === 'ai' ? 'justify-start' : 'justify-end'}`}>
+                  <div className={`max-w-[85%] p-3 rounded-md text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-white border border-slate-200 text-slate-700' : 'bg-sky-500 text-white'}`}>
+                    {msg.text}
+                  </div>
+                </div>
+              ))}
+              {isChatLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-white border border-slate-200 text-slate-700 p-3 rounded-md flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-sky-500" /> <span className="text-xs">Thinking...</span>
+                  </div>
+                </div>
+              )}
+              <div ref={chatEndRef} />
             </div>
 
-            {/* Universal Menu Toggle (Hamburger) */}
-            <Interactive className={`z-10 transition-colors duration-500 flex items-center justify-end flex-1 ${!scrolled && currentPage === 'home' ? 'text-white' : 'text-zinc-950'}`}>
-              <button onClick={() => setIsMenuOpen(true)} className="flex items-center gap-3 p-2 -mr-2 group hover:opacity-70 transition-opacity">
-                <span className="text-[10px] md:text-xs tracking-widest uppercase font-medium hidden sm:block mt-0.5">Menu</span>
-                <Menu className="w-6 h-6 md:w-7 md:h-7" />
+            <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+              <input 
+                type="text" 
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Ask a question..." 
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-sm px-3 py-2 text-sm outline-none focus:border-sky-400 transition-colors"
+              />
+              <button type="submit" disabled={isChatLoading || !chatInput.trim()} className="bg-slate-900 text-white p-2 rounded-sm hover:bg-sky-600 disabled:opacity-50 transition-colors">
+                <Send className="w-4 h-4" />
               </button>
-            </Interactive>
+            </form>
           </div>
-        </header>
-
-        {/* Menu Backdrop Overlay */}
-        <div 
-          className={`fixed inset-0 bg-zinc-950/30 backdrop-blur-sm z-[90] transition-opacity duration-700 ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-          onClick={() => setIsMenuOpen(false)}
-        />
-
-        {/* Right Side Slide-Out Menu Panel */}
-        <div className={`fixed top-0 right-0 h-full w-full sm:w-[400px] md:w-[450px] bg-zinc-950 z-[100] flex flex-col p-8 md:p-12 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-          <div className="flex justify-between items-center w-full">
-            <span className="text-[10px] tracking-[0.3em] uppercase text-zinc-500 font-semibold">Navigation</span>
-            <button onClick={() => setIsMenuOpen(false)} className="text-white hover:text-zinc-400 transition-colors p-2 -mr-2">
-              <X className="w-8 h-8" />
-            </button>
-          </div>
-          
-          <div className="flex flex-col items-start justify-center gap-8 mt-12 mb-12 flex-1 w-full">
-            {navLinks.map((link, i) => (
-              <div 
-                key={link} 
-                onClick={() => setCurrentPage(link)} 
-                className={`text-4xl md:text-5xl font-light tracking-tight text-white uppercase cursor-pointer text-left transition-colors duration-500 hover:text-zinc-400 ${isMenuOpen ? 'translate-x-0 opacity-100' : 'translate-x-12 opacity-0'}`}
-                style={{ transitionDelay: `${100 + (i * 75)}ms`, transitionProperty: 'opacity, transform, color' }}
-              >
-                {link}
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col items-start gap-4 mt-auto pt-12 border-t border-zinc-800 text-left w-full">
-             <span className="text-[10px] tracking-[0.3em] uppercase text-zinc-500 font-semibold mb-2">Get in touch</span>
-             <a href="mailto:info@pillarproperties.co.nz" className="text-white hover:text-zinc-400 transition-colors font-light text-lg">info@pillarproperties.co.nz</a>
-             <a href="tel:+6491234567" className="text-white hover:text-zinc-400 transition-colors font-light text-lg">+64 9 123 4567</a>
-          </div>
-        </div>
-
-        {/* Persistent Floating CTA */}
-        {scrolled && currentPage !== 'contact' && (
-           <Interactive className="fixed bottom-8 right-6 md:right-12 lg:right-16 z-40 animate-in slide-in-from-bottom-10 fade-in duration-500 hidden md:block">
-              <button 
-                onClick={() => setCurrentPage('contact')} 
-                className="bg-zinc-950 text-white px-8 py-4 text-xs tracking-[0.2em] uppercase font-semibold rounded-full shadow-2xl hover:bg-zinc-800 transition-colors flex items-center gap-2"
-              >
-                Inquire Now <ArrowUpRight className="w-4 h-4" />
-              </button>
-           </Interactive>
         )}
 
-        {/* Dynamic Page Rendering */}
-        <main className="flex-grow z-10 bg-[#fafafa]">
-          {currentPage === 'home' && <HomePage navigate={setCurrentPage} />}
-          {currentPage === 'about' && <AboutPage />}
-          {currentPage === 'services' && <ServicesPage />}
-          {currentPage === 'projects' && <ProjectsPage />}
-          {currentPage === 'gallery' && <GalleryPage />}
-          {currentPage === 'contact' && <ContactPage />}
-        </main>
+        <button 
+          onClick={() => setIsChatOpen(!isChatOpen)}
+          className={`bg-gradient-to-r from-blue-700 to-sky-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-sky-500/30 hover:scale-110 transition-transform duration-300 group ${!isChatOpen && 'animate-bounce hover:animate-none'}`}
+        >
+          {isChatOpen ? <X className="w-6 h-6" /> : (
+            <>
+              <MessageCircle className="w-6 h-6 group-hover:hidden" />
+              <span className="hidden group-hover:block text-[10px] font-medium uppercase tracking-wider">✨ AI</span>
+            </>
+          )}
+        </button>
+      </div>
 
-        {/* Architectural Footer */}
-        <footer className="bg-zinc-950 text-zinc-400 py-24 px-[3%] relative z-20">
-          <div className="max-w-[1600px] mx-auto w-full">
-            <div className="flex flex-col md:flex-row justify-between items-start border-b border-zinc-800 pb-20">
-              <div className="mb-12 md:mb-0">
-                <Interactive onClick={() => setCurrentPage('home')}>
-                  <img 
-                    src="https://static.wixstatic.com/media/548938_7808033ca9fd4a2c9b9240e3e3f945e2~mv2.png" 
-                    alt="Pillar Properties" 
-                    className="h-12 md:h-16 w-auto mb-6 cursor-pointer object-contain" 
-                  />
-                </Interactive>
-                <div className="flex gap-6 mt-12">
-                  <Interactive><Instagram className="w-5 h-5 text-zinc-500 hover:text-white transition-colors cursor-pointer" /></Interactive>
-                  <Interactive><Linkedin className="w-5 h-5 text-zinc-500 hover:text-white transition-colors cursor-pointer" /></Interactive>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-12 md:gap-32">
-                <div>
-                  <h4 className="text-[10px] md:text-xs tracking-[0.2em] uppercase font-semibold text-zinc-600 mb-8">Navigation</h4>
-                  <ul className="space-y-4 text-sm md:text-base">
-                    {navLinks.map(link => (
-                      <li key={link}>
-                        <Interactive onClick={() => setCurrentPage(link)}>
-                          <span className="hover:text-white transition-colors capitalize cursor-pointer font-light">{link}</span>
-                        </Interactive>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="text-[10px] md:text-xs tracking-[0.2em] uppercase font-semibold text-zinc-600 mb-8">Contact</h4>
-                  <ul className="space-y-4 font-light text-sm md:text-base">
-                    <li>Auckland CBD</li>
-                    <li>+64 9 123 4567</li>
-                    <li>info@pillarproperties.co.nz</li>
-                  </ul>
-                </div>
-              </div>
+      {/* Hero Wrapper */}
+      <div className="relative bg-slate-900 overflow-hidden min-h-[90vh] flex flex-col items-center">
+        <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover">
+          <source src="https://video.wixstatic.com/video/548938_d64a08c452df4533a9b4326008cdb518/1080p/mp4/file.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-slate-900/40 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent" />
+        
+        {/* Minimal Navbar */}
+        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'glass-nav py-4' : 'py-6 bg-transparent'}`}>
+          <div className="w-full max-w-7xl mx-auto px-6 lg:px-12 flex justify-between items-center">
+            <div className="text-xl md:text-2xl font-medium tracking-wide flex items-center gap-2 cursor-pointer text-white">
+              ESH KOHLI
             </div>
             
-            <div className="pt-8 flex flex-col md:flex-row justify-between items-center text-[10px] md:text-xs tracking-widest uppercase font-semibold text-zinc-600">
-              <p className="mb-4 md:mb-0">&copy; {new Date().getFullYear()} PILLAR PROPERTIES</p>
-              <div className="flex gap-8">
-                <Interactive><span className="hover:text-zinc-400 cursor-pointer transition-colors">Privacy</span></Interactive>
-                <Interactive><span className="hover:text-zinc-400 cursor-pointer transition-colors">Terms</span></Interactive>
+            <div className="hidden lg:flex items-center gap-8 text-[11px] uppercase tracking-widest font-medium text-white/90">
+              <a href="tel:+64220453063" className="flex items-center gap-2 hover:text-sky-300 transition-colors"><Phone className="w-3.5 h-3.5"/> +64 22 045 3063</a>
+              <a href="mailto:eshpreet.kohli@harcourts.co.nz" className="flex items-center gap-2 hover:text-sky-300 transition-colors"><Mail className="w-3.5 h-3.5"/> eshpreet.kohli@harcourts.co.nz</a>
+              <span className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5"/> Auckland, NZ</span>
+            </div>
+
+            <button className="lg:hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </nav>
+
+        {/* Hero Copy */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 mt-32 md:mt-48 mb-40 flex flex-col items-start text-left">
+          <Reveal delay={100}>
+            <div className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-900/50 to-sky-500/30 border border-sky-400/30 text-sky-100 text-[11px] font-medium tracking-[0.2em] uppercase mb-8 backdrop-blur-md rounded-sm">
+              Everything Real Estate
+            </div>
+          </Reveal>
+          
+          <Reveal delay={200}>
+            <h1 className="text-4xl md:text-5xl lg:text-7xl font-medium leading-[1.1] tracking-tight text-white mb-6 max-w-4xl">
+              Find a home that perfectly fits your <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-300">lifestyle.</span>
+            </h1>
+          </Reveal>
+
+          <Reveal delay={300}>
+            <p className="text-base md:text-xl text-slate-300 mb-8 leading-relaxed font-light max-w-2xl tracking-wide">
+              Experience real estate reimagined. Discover curated properties, transparent pricing, and seamless transactions in one place.
+            </p>
+          </Reveal>
+        </div>
+      </div>
+
+      {/* Overlapping Seller Lead Capture */}
+      <div className="relative z-20 w-full max-w-5xl mx-auto px-6 lg:px-12 -mt-20 md:-mt-16">
+        <Reveal delay={400}>
+          <div className="bg-white shadow-2xl shadow-slate-200/50 p-8 md:p-12 border border-slate-100 rounded-md flex flex-col md:flex-row items-start md:items-center gap-10">
+            <div className="flex-1 text-center md:text-left w-full">
+              <div className="text-sky-500 font-medium tracking-[0.15em] text-[11px] uppercase mb-3">Free Market Analysis</div>
+              <h3 className="text-3xl md:text-4xl font-medium text-slate-900 mb-3">What is your home worth?</h3>
+              <p className="text-base text-slate-500 font-light">Enter your address to get an AI-powered, data-driven market estimate today.</p>
+            </div>
+
+            <div className="w-full flex-[1.2] flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 w-full">
+                <div className="flex-1 flex items-center bg-white border border-slate-200 rounded-md px-4 h-14 shadow-sm focus-within:border-sky-400 focus-within:ring-1 focus-within:ring-sky-400 transition-all">
+                  <MapPin className="w-5 h-5 text-slate-400 mr-3 shrink-0" />
+                  <input 
+                    type="text" 
+                    value={addressInput}
+                    onChange={(e) => setAddressInput(e.target.value)}
+                    placeholder="Enter your suburb or street..." 
+                    className="w-full bg-transparent border-none outline-none text-slate-800 font-medium text-sm placeholder:text-slate-400 placeholder:font-light"
+                    onKeyDown={(e) => e.key === 'Enter' && handleGetValuation()}
+                  />
+                </div>
+                <button 
+                  onClick={handleGetValuation}
+                  disabled={isValuating || !addressInput.trim()}
+                  className="bg-sky-500 text-white h-14 px-8 font-medium text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-sky-600 transition-colors rounded-md shadow-md shadow-sky-500/20 whitespace-nowrap disabled:opacity-70"
+                >
+                  {isValuating ? <Loader2 className="w-5 h-5 animate-spin" /> : '✨ GET VALUE'}
+                </button>
               </div>
+
+              {(isValuating || valuationReport) && (
+                <div className="w-full mt-2 p-5 bg-sky-50/50 rounded-md border border-sky-100 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                  <div className="mt-1 shrink-0">
+                    {isValuating ? <Loader2 className="w-5 h-5 text-sky-500 animate-spin" /> : <Bot className="w-5 h-5 text-sky-500" />}
+                  </div>
+                  <div className="text-sm text-slate-700 font-medium leading-relaxed">
+                    {isValuating ? "Analyzing recent neighborhood data, trends, and market conditions..." : valuationReport}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </footer>
-
+        </Reveal>
       </div>
-    </CursorContext.Provider>
+
+      {/* Trust & Authority Stats */}
+      <section className="py-24 px-[6%]">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-slate-900 p-12 md:p-16 text-white shadow-xl shadow-slate-200/50 relative overflow-hidden rounded-sm">
+            <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-600 rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
+
+            <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left divide-y md:divide-y-0 md:divide-x divide-slate-800">
+              <Reveal delay={100} direction="up" className="md:px-8 first:pl-0">
+                <div className="text-sky-400 mb-2 font-medium tracking-widest uppercase text-[10px]">Total Sales Volume</div>
+                <div className="text-4xl md:text-5xl font-medium tracking-tight mb-3">
+                  <CountUp prefix="$" end={550} suffix="M+" />
+                </div>
+                <p className="text-slate-400 text-sm font-light leading-relaxed">Successfully negotiated and closed across all property types.</p>
+              </Reveal>
+              
+              <Reveal delay={200} direction="up" className="md:px-8 pt-8 md:pt-0">
+                <div className="text-sky-400 mb-2 font-medium tracking-widest uppercase text-[10px]">Properties Sold</div>
+                <div className="text-4xl md:text-5xl font-medium tracking-tight mb-3">
+                  <CountUp end={600} suffix="+" />
+                </div>
+                <p className="text-slate-400 text-sm font-light leading-relaxed">Happy families and investors successfully relocated.</p>
+              </Reveal>
+
+              <Reveal delay={300} direction="up" className="md:px-8 pt-8 md:pt-0 border-transparent">
+                <div className="text-sky-400 mb-2 font-medium tracking-widest uppercase text-[10px]">Client Satisfaction</div>
+                <div className="text-4xl md:text-5xl font-medium tracking-tight mb-3">
+                  <CountUp end={99} suffix="%" />
+                </div>
+                <p className="text-slate-400 text-sm font-light leading-relaxed">Based on verified post-sale client reviews and feedback.</p>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Value Proposition */}
+      <section className="py-24 px-[6%]">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+            <div className="max-w-3xl">
+              <Reveal>
+                <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">The Esh Kohli Advantage</div>
+                <h2 className="text-4xl md:text-5xl lg:text-5xl font-medium text-slate-900 tracking-tight leading-tight">
+                  Selling your home shouldn't be a gamble. Partner with a proven expert.
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={200} className="md:pb-2">
+              <p className="text-sm md:text-base text-slate-500 font-light max-w-sm leading-relaxed">
+                We combine aggressive marketing, an elite buyer network, and relentless negotiation to get you the highest possible price.
+              </p>
+            </Reveal>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {features.map((feature, idx) => (
+              <Reveal key={idx} delay={idx * 150} direction="up">
+                <div className="group h-full bg-white p-8 border border-slate-100 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500 rounded-sm">
+                  <div className="w-12 h-12 bg-slate-50 border border-slate-100 flex items-center justify-center mb-6 group-hover:bg-sky-50 group-hover:border-sky-100 transition-all duration-500 rounded-sm">
+                    <feature.icon className="w-5 h-5 text-slate-700 group-hover:text-sky-600 transition-colors" />
+                  </div>
+                  <h3 className="text-lg font-medium text-slate-900 mb-3">{feature.title}</h3>
+                  <p className="text-slate-500 leading-relaxed font-light text-sm">{feature.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 1: Cinematic Marketing Showcase */}
+      <section className="py-32 px-[6%] bg-slate-950 border-y border-slate-800 text-white overflow-hidden relative">
+        <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <Reveal>
+              <div className="text-sky-400 font-medium tracking-widest text-[10px] uppercase mb-4">Premium Presentation</div>
+              <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-6">We don't just list homes. We launch them.</h2>
+            </Reveal>
+            <Reveal delay={200}>
+              <p className="text-slate-400 font-light text-base leading-relaxed mb-8">
+                In today's digital age, buyers fall in love through a screen before they ever step foot in the door. Our in-house production team creates cinematic video tours, drone photography, and twilight imagery that stops scrolling and starts bidding wars.
+              </p>
+              <button className="flex items-center gap-3 text-sky-400 hover:text-white transition-colors font-medium tracking-wide text-sm group">
+                <Play className="w-8 h-8 p-2 bg-sky-500/20 rounded-full group-hover:bg-sky-500 group-hover:text-white transition-all" fill="currentColor"/> 
+                Watch a Sample Marketing Campaign
+              </button>
+            </Reveal>
+          </div>
+          <Reveal delay={300} direction="left" className="relative aspect-video rounded-sm overflow-hidden group cursor-pointer border border-slate-800">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Cinematic Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80" />
+            <div className="absolute inset-0 bg-slate-900/30 group-hover:bg-slate-900/10 transition-colors"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-20 h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center group-hover:bg-sky-500 group-hover:border-transparent transition-all duration-300 shadow-xl">
+                <Play className="w-8 h-8 text-white ml-1" fill="currentColor"/>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* About / Meet the Expert */}
+      <section className="py-24 px-[6%] bg-white border-y border-slate-200">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <Reveal direction="right" className="relative">
+              <div className="relative overflow-hidden aspect-[4/5] shadow-xl border border-slate-200 rounded-sm bg-slate-100">
+                <img src="https://static.wixstatic.com/media/548938_64b05f3c414c41f8a10b31161d30efd9~mv2.jpg" alt="Esh Kohli Real Estate Agent" className="w-full h-full object-cover grayscale opacity-90" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
+                <div className="absolute bottom-8 left-8 text-white">
+                  <div className="text-3xl font-medium tracking-wide">Esh Kohli</div>
+                  <div className="font-light text-[11px] tracking-widest uppercase mt-2 text-sky-300">Lead Agent & Founder</div>
+                </div>
+              </div>
+            </Reveal>
+
+            <div>
+              <Reveal delay={100}>
+                <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">The Team Behind The Sales</div>
+                <h2 className="text-4xl md:text-5xl font-medium text-slate-900 mb-6 leading-tight tracking-tight">Strength of a <br/>Coordinated Team.</h2>
+              </Reveal>
+              <Reveal delay={200}>
+                <p className="text-slate-600 text-base leading-relaxed mb-6 font-light">
+                  When you sell with Team Esh Kohli, you aren't just getting an agent—you gain the strength of a coordinated 10+ member team working relentlessly behind the scenes.
+                </p>
+                <p className="text-slate-600 text-base leading-relaxed mb-10 font-light">
+                  We ensure your property is marketed flawlessly, every enquiry is answered instantly, and negotiations are handled with precision so no opportunity slips through the cracks.
+                </p>
+              </Reveal>
+              
+              <Reveal delay={300}>
+                <ul className="space-y-4 mb-10">
+                  {['Dedicated Marketing Specialists', '24/7 Enquiry Response Team', 'Expert Negotiation Strategies'].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3 text-slate-800 font-normal text-sm tracking-wide">
+                      <CheckCircle2 className="w-4 h-4 text-sky-500 shrink-0" /> {item}
+                    </li>
+                  ))}
+                </ul>
+                <button className="bg-slate-900 text-white px-8 py-4 font-medium text-xs uppercase tracking-widest hover:bg-slate-800 transition-all duration-300 rounded-sm">
+                  Meet the Entire Team
+                </button>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 2: Areas of Expertise (Neighborhoods) */}
+      <section className="py-24 px-[6%] bg-[#fafafa]">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+             <Reveal>
+              <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Local Authority</div>
+              <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight">Areas of Expertise</h2>
+            </Reveal>
+            <Reveal delay={200}>
+              <p className="text-slate-500 font-light text-base max-w-sm md:text-right">
+                We intimately know the streets, schools, and subtle market shifts across South Auckland's most desired suburbs.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {neighborhoods.map((hood, i) => (
+              <Reveal key={i} delay={i * 100} className="relative group rounded-sm overflow-hidden aspect-[4/3] cursor-pointer">
+                <img src={hood.img} alt={hood.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out grayscale group-hover:grayscale-0" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300"></div>
+                <div className="absolute bottom-6 left-6 text-white flex flex-col items-start">
+                  <h4 className="text-2xl font-medium mb-1 group-hover:-translate-y-1 transition-transform duration-300">{hood.name}</h4>
+                  <div className="flex items-center gap-2 text-sky-300 text-[10px] uppercase tracking-widest font-medium opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 delay-75">
+                    {hood.props} <ArrowUpRight className="w-3 h-3" />
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* The Proven Process */}
+      <section className="py-24 px-[6%] bg-white border-y border-slate-100">
+        <div className="max-w-7xl mx-auto">
+          <Reveal className="text-center mb-20 max-w-2xl mx-auto">
+            <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">How We Win</div>
+            <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight mb-6">The Kohli Method.</h2>
+            <p className="text-slate-500 font-light text-base">A systematic, stress-free approach designed to sell your property faster and for a premium price.</p>
+          </Reveal>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            {processSteps.map((step, idx) => (
+              <Reveal key={idx} delay={idx * 150} direction="up" className="relative group">
+                {idx < processSteps.length - 1 && (
+                  <div className="hidden md:block absolute top-8 left-1/2 w-full h-px bg-slate-200 group-hover:bg-sky-200 transition-colors z-0"></div>
+                )}
+                
+                <div className="relative z-10 flex flex-col items-center text-center">
+                  <div className="w-16 h-16 bg-white border border-slate-200 flex items-center justify-center text-lg font-medium text-slate-300 mb-6 group-hover:border-sky-500 group-hover:text-sky-600 transition-all duration-500 rounded-full shadow-sm">
+                    {step.step}
+                  </div>
+                  <h3 className="text-base font-medium text-slate-900 mb-3">{step.title}</h3>
+                  <p className="text-slate-500 font-light text-sm leading-relaxed">{step.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 3: Local Market Insights */}
+      <section className="py-24 px-[6%] bg-[#fafafa]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5">
+             <Reveal>
+              <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Live Data</div>
+              <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight mb-6 leading-tight">Auckland Market at a Glance.</h2>
+              <p className="text-slate-500 font-light text-base leading-relaxed mb-8">
+                We stay ahead of the curve. While the broader market fluctuates, Team Kohli's data-driven strategies consistently outperform regional averages.
+              </p>
+              <button className="flex items-center gap-2 text-slate-800 font-medium text-xs uppercase tracking-widest hover:text-sky-600 transition-colors">
+                Download Full Q3 Report <ArrowRight className="w-4 h-4" />
+              </button>
+            </Reveal>
+          </div>
+          
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4 md:gap-6">
+             <Reveal delay={100} className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
+                <div className="w-10 h-10 bg-sky-50 text-sky-500 rounded-full flex items-center justify-center mb-6"><Clock className="w-5 h-5"/></div>
+                <div className="text-4xl font-medium text-slate-900 mb-2">14 Days</div>
+                <div className="text-sm text-slate-500 font-light mb-1">Average Time on Market</div>
+                <div className="text-xs text-emerald-500 font-medium flex items-center gap-1"><TrendingUp className="w-3 h-3"/> 65% faster than average</div>
+             </Reveal>
+             <Reveal delay={200} className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
+                <div className="w-10 h-10 bg-sky-50 text-sky-500 rounded-full flex items-center justify-center mb-6"><Award className="w-5 h-5"/></div>
+                <div className="text-4xl font-medium text-slate-900 mb-2">108%</div>
+                <div className="text-sm text-slate-500 font-light mb-1">Sale vs. List Price Ratio</div>
+                <div className="text-xs text-emerald-500 font-medium flex items-center gap-1"><TrendingUp className="w-3 h-3"/> Consistent premium results</div>
+             </Reveal>
+             <Reveal delay={300} className="bg-slate-900 p-8 border border-slate-800 rounded-sm shadow-xl text-white sm:col-span-2 flex flex-col sm:flex-row justify-between items-center gap-6">
+                <div>
+                  <div className="text-sky-400 font-medium tracking-widest text-[10px] uppercase mb-2">Active Database</div>
+                  <div className="text-2xl font-medium mb-1">10,000+ Pre-Approved Buyers</div>
+                  <div className="text-sm text-slate-400 font-light">Waiting for properties like yours.</div>
+                </div>
+                <div className="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center shrink-0">
+                   <Users className="w-6 h-6 text-white"/>
+                </div>
+             </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Properties */}
+      <section id="listings" className="py-32 px-[6%] bg-white border-y border-slate-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-end mb-16">
+            <Reveal>
+              <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Exclusive Listings</div>
+              <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight">Curated Properties</h2>
+            </Reveal>
+            <Reveal delay={200} className="hidden md:block">
+              <button className="flex items-center gap-2 text-slate-800 font-medium text-xs uppercase tracking-widest hover:text-sky-600 transition-colors">
+                View All Properties <ArrowRight className="w-4 h-4" />
+              </button>
+            </Reveal>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {properties.map((property, idx) => (
+              <Reveal key={property.id} delay={idx * 150} className="group">
+                <div className="bg-white p-4 border border-slate-200 hover:border-sky-200 hover:shadow-xl hover:shadow-sky-100/40 transition-all duration-500 cursor-pointer rounded-sm">
+                  
+                  <div className="relative aspect-[4/3] overflow-hidden mb-6 rounded-sm">
+                    <img src={property.img} alt={property.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
+                    <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500"></div>
+                    
+                    <div className="absolute top-4 left-4">
+                      <span className="px-3 py-1.5 text-[9px] font-medium uppercase tracking-widest bg-white/90 backdrop-blur-md text-slate-800 rounded-sm shadow-sm">
+                        {property.tag}
+                      </span>
+                    </div>
+                    
+                    <div className="absolute bottom-4 left-4 bg-slate-900 px-4 py-2 rounded-sm shadow-lg">
+                      <span className="font-medium text-sm text-white">{property.price}</span>
+                    </div>
+                  </div>
+
+                  <div className="px-2">
+                    <h4 className="text-lg font-medium text-slate-900 mb-2 truncate group-hover:text-sky-600 transition-colors">{property.title}</h4>
+                    <p className="text-slate-500 text-xs flex items-center gap-2 mb-6 font-light uppercase tracking-wide">
+                      <MapPin className="w-3 h-3 text-sky-500"/> {property.address}
+                    </p>
+                    
+                    <div className="flex items-center gap-6 text-xs text-slate-700 border-t border-slate-100 pt-5 font-medium uppercase tracking-wider">
+                      <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-sky-500"/> {property.beds}</div>
+                      <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-sky-500"/> {property.baths}</div>
+                      <div className="flex items-center gap-2"><Square className="w-4 h-4 text-sky-500"/> {property.sqft} sqft</div>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Recent Successes / Case Studies */}
+      <section className="py-32 px-[6%] bg-slate-50 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <Reveal>
+              <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Proven Results</div>
+              <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight">Recent Record-Breaking Sales</h2>
+            </Reveal>
+            <Reveal delay={200}>
+              <p className="text-slate-500 font-light text-base max-w-md md:text-right">
+                We don't just list homes; we engineer bidding wars. See how our strategic approach translates into real-world premium results.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { addr: "21 Ridgehill Rise", img: "https://images.unsplash.com/photo-1600607688969-a5bfcd646d56?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", stat1: "Sold in 4 Days", stat2: "112% of Asking", icon: Clock },
+              { addr: "6 Trimmer Terrace", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", stat1: "8 Offers Received", stat2: "Record Suburb Price", icon: TrendingUp },
+              { addr: "14 Miro Road", img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", stat1: "Off-Market Sale", stat2: "Cash Buyer Match", icon: Users }
+            ].map((item, idx) => (
+              <Reveal key={idx} delay={idx * 150} className="group">
+                <div className="bg-white rounded-sm overflow-hidden border border-slate-200 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500">
+                  <div className="h-48 overflow-hidden relative">
+                    <img src={item.img} alt={item.addr} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+                    <div className="absolute inset-0 bg-slate-900/20"></div>
+                  </div>
+                  <div className="p-8">
+                    <h4 className="font-medium text-lg text-slate-900 mb-6 border-b border-slate-100 pb-4">{item.addr}</h4>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-sky-50 flex items-center justify-center text-sky-500"><item.icon className="w-4 h-4"/></div>
+                        <span className="text-sm font-medium text-slate-700">{item.stat1}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"><Award className="w-4 h-4"/></div>
+                        <span className="text-sm font-medium text-slate-700">{item.stat2}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 4: Press & Media (Editorial) */}
+      <section className="py-24 px-[6%] bg-white border-y border-slate-200">
+        <div className="max-w-7xl mx-auto">
+           <Reveal className="text-center mb-16 max-w-2xl mx-auto">
+            <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Making Headlines</div>
+            <h2 className="text-3xl md:text-4xl font-medium text-slate-900 tracking-tight">Featured In The Press</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+            {press.map((p, i) => (
+              <Reveal key={i} delay={i * 150} className="text-center md:text-left">
+                 <Newspaper className="w-8 h-8 text-slate-300 mx-auto md:mx-0 mb-6" />
+                 <p className="text-slate-700 font-medium leading-relaxed italic text-lg mb-6">"{p.quote}"</p>
+                 <div className="w-12 h-px bg-sky-500 mx-auto md:mx-0 mb-4"></div>
+                 <div className="font-bold text-slate-900 text-sm">{p.logo}</div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials / Social Proof */}
+      <section className="py-32 px-[6%] bg-slate-900 text-white overflow-hidden relative">
+        <div className="max-w-7xl mx-auto relative z-10">
+          <Reveal className="text-center mb-20 max-w-2xl mx-auto">
+            <div className="text-sky-400 font-medium tracking-widest text-[10px] uppercase mb-4">Client Success Stories</div>
+            <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-6">Don't just take our word for it.</h2>
+            <p className="text-slate-300 font-light text-base leading-relaxed">Read what our recent buyers and sellers have to say about their experience working with our dedicated team.</p>
+          </Reveal>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, idx) => (
+              <Reveal key={testimonial.id} delay={idx * 150} direction="up" className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 hover:bg-slate-800 transition-colors duration-300 rounded-sm">
+                <Quote className="w-8 h-8 text-sky-500/50 mb-6" />
+                <p className="text-slate-200 font-light text-sm leading-relaxed mb-8">"{testimonial.text}"</p>
+                <div className="border-t border-slate-700/50 pt-6 flex items-center justify-between">
+                  <div>
+                    <div className="font-medium text-white text-sm">{testimonial.name}</div>
+                    <div className="text-[10px] text-sky-400 uppercase tracking-widest font-medium mt-1.5">{testimonial.role}</div>
+                  </div>
+                  <div className="flex text-amber-400">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-current" />
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 5: FAQs */}
+      <section className="py-32 px-[6%] bg-[#fafafa] border-t border-slate-200">
+        <div className="max-w-4xl mx-auto">
+          <Reveal className="text-center mb-16">
+            <div className="text-sky-600 font-medium tracking-widest text-[10px] uppercase mb-4">Clarity First</div>
+            <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight">Frequently Asked Questions</h2>
+          </Reveal>
+          
+          <div className="border-t border-slate-200">
+            {faqs.map((faq, i) => (
+              <Reveal key={i} delay={i * 100}>
+                <FaqItem question={faq.q} answer={faq.a} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 6: VIP Newsletter (Lead Capture) */}
+      <section className="py-24 px-[6%] bg-slate-900 relative overflow-hidden border-y border-slate-800">
+        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-64 bg-sky-500/20 rounded-full blur-[80px] pointer-events-none"></div>
+        <div className="max-w-5xl mx-auto relative z-10 flex flex-col md:flex-row items-center gap-12">
+          <div className="flex-1 text-center md:text-left">
+             <Reveal>
+               <div className="w-12 h-12 bg-sky-500/20 text-sky-400 rounded-full flex items-center justify-center mx-auto md:mx-0 mb-6">
+                 <Mail className="w-5 h-5"/>
+               </div>
+               <h2 className="text-3xl md:text-4xl font-medium text-white tracking-tight mb-4">Join the Inner Circle.</h2>
+               <p className="text-slate-400 font-light leading-relaxed">
+                 Sign up for exclusive access to off-market properties, private showings, and monthly Auckland market reports before they hit the public portals.
+               </p>
+             </Reveal>
+          </div>
+          <div className="flex-1 w-full">
+            <Reveal delay={200}>
+              <form className="flex flex-col sm:flex-row gap-3 w-full bg-white/5 p-2 rounded-sm border border-white/10 backdrop-blur-md focus-within:border-sky-500 transition-colors">
+                <input 
+                  type="email" 
+                  placeholder="Enter your email address" 
+                  className="flex-1 bg-transparent border-none outline-none text-white px-4 py-3 sm:py-0 font-light placeholder:text-slate-500"
+                  required
+                />
+                <button type="button" className="bg-sky-500 text-white px-8 py-3 rounded-sm font-medium text-xs uppercase tracking-widest hover:bg-sky-400 transition-colors">
+                  Subscribe
+                </button>
+              </form>
+              <p className="text-[10px] text-slate-500 mt-4 text-center md:text-left uppercase tracking-widest font-medium">Unsubscribe at any time. We respect your privacy.</p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA / Book a Call */}
+      <section className="py-24 px-[6%] bg-white border-b border-slate-200 relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-100/50 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div className="max-w-4xl mx-auto text-center border border-slate-200 bg-white/50 backdrop-blur-xl p-12 md:p-20 shadow-xl shadow-slate-200/50 rounded-sm relative z-10">
+          <Reveal>
+            <h2 className="text-4xl md:text-5xl font-medium text-slate-900 tracking-tight mb-6">
+              Ready to maximize your property's value?
+            </h2>
+            <p className="text-slate-500 font-light text-base mb-10 max-w-2xl mx-auto leading-relaxed">
+              Skip the guesswork. Book a free, no-obligation strategy session with Esh Kohli today to discover exactly what your home is worth in today's market.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button className="w-full sm:w-auto bg-gradient-to-r from-blue-700 to-sky-500 text-white px-10 py-4 font-medium text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-all duration-300 rounded-sm shadow-lg shadow-sky-500/20">
+                <Calendar className="w-4 h-4" />
+                Book a Strategy Call
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#fafafa] pt-24 pb-12 px-[6%] text-slate-500 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div className="col-span-1 md:col-span-2">
+               <div className="text-xl md:text-2xl font-medium tracking-wide flex items-center gap-2 mb-6 text-slate-900 uppercase">
+                ESH KOHLI
+              </div>
+              <p className="font-light text-sm leading-relaxed max-w-sm mb-8 text-slate-500">
+                Reimagining the way you discover, buy, and sell properties in Auckland. Welcome to the future of real estate.
+              </p>
+            </div>
+            
+            <div>
+              <h4 className="font-medium text-slate-900 mb-6 uppercase tracking-widest text-[10px]">Company</h4>
+              <ul className="space-y-4 text-xs font-light">
+                <li><a href="#" className="hover:text-sky-600 transition-colors">About Team Kohli</a></li>
+                <li><a href="#" className="hover:text-sky-600 transition-colors">Our Results</a></li>
+                <li><a href="#" className="hover:text-sky-600 transition-colors">Contact Us</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-medium text-slate-900 mb-6 uppercase tracking-widest text-[10px]">Legal</h4>
+              <ul className="space-y-4 text-xs font-light">
+                <li><a href="#" className="hover:text-sky-600 transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-sky-600 transition-colors">Terms of Service</a></li>
+                <li><a href="#" className="hover:text-sky-600 transition-colors">Cookie Policy</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-light">
+            <p>© {new Date().getFullYear()} Esh Kohli Real Estate. All rights reserved.</p>
+            <p className="uppercase tracking-widest font-medium text-slate-400">Designed for Modern Living.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
